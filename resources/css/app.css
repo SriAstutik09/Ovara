@@ -1,0 +1,298 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source "../**/*.blade.php";
+@source "../**/*.js";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-serif: 'Fraunces', Georgia, Cambria, 'Times New Roman', serif;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+    --bg: #FFF9FB;
+    --bg-pure: #FFFFFF;
+    --surface: #FFFFFF;
+    --surface-glass: rgba(255, 255, 255, 0.84);
+    --surface-subtle: #FFF2F6;
+    --pink-soft: #FFD9E3;
+    --pink-border: rgba(216, 27, 96, 0.16);
+    --pink-deep: #D81B60;
+    --red: #C8102E;
+    --text: #2B0F18;
+    --muted: #7D4D5B;
+    --shadow-siklus: 0 22px 50px -24px rgba(138, 30, 68, 0.18);
+    --ring-orbit: rgba(216, 27, 96, 0.22);
+    --zone-low: #177E5B;
+    --zone-low-bg: #EAF8F2;
+    --zone-uncertain: #B45309;
+    --zone-uncertain-bg: #FFF6E8;
+}
+
+html.dark {
+    --bg: #1B0B11;
+    --bg-pure: #16080D;
+    --surface: #2A1119;
+    --surface-glass: rgba(42, 17, 25, 0.84);
+    --surface-subtle: #351621;
+    --pink-soft: #4A2230;
+    --pink-border: rgba(240, 80, 138, 0.24);
+    --pink-deep: #F0508A;
+    --red: #FF4D63;
+    --text: #FFEAF0;
+    --muted: #C9A0AE;
+    --shadow-siklus: 0 26px 56px -24px rgba(0, 0, 0, 0.58);
+    --ring-orbit: rgba(240, 80, 138, 0.26);
+    --zone-low: #4ADE9B;
+    --zone-low-bg: rgba(23, 126, 91, 0.2);
+    --zone-uncertain: #FBBF24;
+    --zone-uncertain-bg: rgba(180, 83, 9, 0.22);
+}
+
+html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+}
+
+body {
+    background:
+        radial-gradient(ellipse 85% 55% at 15% 6%, var(--pink-soft) 0%, transparent 62%),
+        radial-gradient(ellipse 65% 45% at 88% 12%, color-mix(in srgb, var(--pink-soft) 65%, transparent) 0%, transparent 65%),
+        linear-gradient(180deg, var(--bg-pure) 0%, var(--bg) 38%, var(--bg-pure) 100%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Visible accessible keyboard focus */
+:focus-visible {
+    outline: 2.5px solid var(--pink-deep);
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+}
+
+/* Typography helpers */
+.font-editorial {
+    font-family: var(--font-serif);
+    font-variation-settings: "SOFT" 65, "WONK" 1;
+}
+
+.accent-cycle-word {
+    position: relative;
+    display: inline-block;
+    color: var(--pink-deep);
+    font-style: italic;
+    padding-inline: 0.12em;
+}
+
+.accent-cycle-word::after {
+    content: '';
+    position: absolute;
+    left: -0.06em;
+    right: -0.06em;
+    bottom: 0.04em;
+    height: 0.36em;
+    border-radius: 999px;
+    border: 1.5px solid var(--pink-deep);
+    background: color-mix(in srgb, var(--pink-soft) 55%, transparent);
+    transform: rotate(-2deg);
+    z-index: -1;
+}
+
+/* Siklus Rotating Orbit Rings */
+@keyframes orbitSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes orbitSpinReverse {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+
+@keyframes cellBreathe {
+    0%, 100% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 34%, transparent), 0 12px 28px -10px color-mix(in srgb, var(--red) 52%, transparent);
+    }
+    50% {
+        box-shadow: 0 0 0 9px color-mix(in srgb, var(--red) 0%, transparent), 0 16px 34px -8px color-mix(in srgb, var(--red) 62%, transparent);
+    }
+}
+
+.orbit-ring {
+    border: 1px dashed var(--ring-orbit);
+    border-radius: 9999px;
+    animation: orbitSpin 46s linear infinite;
+    pointer-events: none;
+}
+
+.orbit-ring-solid {
+    border: 1px solid color-mix(in srgb, var(--pink-deep) 18%, transparent);
+    border-radius: 9999px;
+    animation: orbitSpinReverse 64s linear infinite;
+    pointer-events: none;
+}
+
+/* Cellular primary CTA */
+.btn-primary-cta {
+    background-color: var(--red);
+    color: #FFFFFF;
+    animation: cellBreathe 3.6s ease-in-out infinite;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.btn-primary-cta:hover {
+    transform: translateY(-2px) scale(1.015);
+    background-color: color-mix(in srgb, var(--red) 88%, #000000);
+}
+
+.btn-secondary-siklus {
+    background-color: var(--surface);
+    color: var(--text);
+    border: 1.5px solid var(--pink-border);
+    transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.btn-secondary-siklus:hover {
+    transform: translateY(-1.5px);
+    border-color: var(--pink-deep);
+    background-color: var(--surface-subtle);
+}
+
+/* Siklus Cards with subtle organic hover tilt */
+.card-siklus {
+    background-color: var(--surface);
+    border: 1px solid var(--pink-border);
+    box-shadow: var(--shadow-siklus);
+    border-radius: 1.6rem;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.32s ease;
+}
+
+.card-siklus:hover {
+    transform: translateY(-4px) rotate(-0.35deg);
+    border-color: color-mix(in srgb, var(--pink-deep) 45%, transparent);
+}
+
+/* Pearl Follicle Stepper Dots */
+.pearl-node {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 9999px;
+    border: 1.5px solid color-mix(in srgb, var(--pink-deep) 40%, transparent);
+    background-color: var(--surface);
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pearl-node.is-done {
+    background: radial-gradient(circle at 32% 30%, #FFFFFF 0%, var(--pink-deep) 68%);
+    border-color: var(--pink-deep);
+    transform: scale(1.06);
+}
+
+.pearl-node.is-active {
+    width: 1.55rem;
+    background: linear-gradient(90deg, var(--pink-deep), var(--red));
+    border-color: var(--red);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--pink-soft) 75%, transparent);
+}
+
+/* Digital 3D Pedestal Stage — strictly scoped to 3D viewer */
+.viewer-pedestal-stage {
+    position: relative;
+    background:
+        radial-gradient(circle at 50% 14%, color-mix(in srgb, var(--pink-soft) 78%, #FFFFFF 22%) 0%, transparent 58%),
+        linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, var(--pink-soft) 8%) 0%, var(--surface-subtle) 100%);
+    border: 1px solid var(--pink-border);
+    box-shadow: var(--shadow-siklus);
+    border-radius: 2rem;
+    overflow: hidden;
+}
+
+html.dark .viewer-pedestal-stage {
+    background:
+        radial-gradient(circle at 50% 10%, rgba(240, 80, 138, 0.24) 0%, transparent 56%),
+        linear-gradient(180deg, #250E16 0%, #16070C 100%);
+}
+
+.viewer-pedestal-stage:fullscreen {
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Scroll Reveal */
+[data-reveal] {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Soft Custom Cursor Halo (desktop pointer only) */
+.cursor-halo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    border: 1.25px solid color-mix(in srgb, var(--pink-deep) 48%, transparent);
+    background: radial-gradient(circle, color-mix(in srgb, var(--pink-soft) 45%, transparent) 0%, transparent 72%);
+    pointer-events: none;
+    z-index: 60;
+    transform: translate3d(-100px, -100px, 0);
+    transition: width 0.2s ease, height 0.2s ease, border-color 0.2s ease, opacity 0.25s ease;
+    opacity: 0;
+}
+
+@media (hover: none), (pointer: coarse) {
+    .cursor-halo {
+        display: none !important;
+    }
+}
+
+/* Respect prefers-reduced-motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .orbit-ring,
+    .orbit-ring-solid,
+    .btn-primary-cta {
+        animation: none !important;
+    }
+
+    [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .card-siklus,
+    .btn-primary-cta,
+    .btn-secondary-siklus,
+    .pearl-node {
+        transition: none !important;
+    }
+
+    .cursor-halo {
+        display: none !important;
+    }
+}

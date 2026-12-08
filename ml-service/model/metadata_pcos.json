@@ -1,0 +1,102 @@
+{
+    "tanggal_latih": "2026-12-05",
+    "model_final": "Stacking (Top-3 + LogReg)",
+    "set_fitur": "E_MI_Top12",
+    "features": [
+        "Period_type",
+        "BMI",
+        "Diagnosis_age",
+        "Excess_facial_hair",
+        "Excess_body_hair",
+        "Gain_weight",
+        "Dark_area",
+        "Hormonal_acne_face",
+        "Insomnia",
+        "Losing_hair",
+        "Slow_activity",
+        "Pimple_face"
+    ],
+    "mapping": {
+        "Diagnosis_age": {
+            "Youth": 0,
+            "Young adult": 1,
+            "Adult": 2
+        },
+        "Period_type": {
+            "Regular": 0,
+            "Irregular": 1
+        },
+        "Gain_weight": {
+            "No": 0,
+            "May be": 1,
+            "Yes": 2
+        },
+        "Excess_facial_hair": {
+            "No": 0,
+            "Yes": 1
+        },
+        "Excess_body_hair": {
+            "No": 0,
+            "Yes": 1
+        },
+        "Dark_area": {
+            "No": 0,
+            "Yes": 1
+        },
+        "Pimple_face": {
+            "No": 0,
+            "Yes": 1
+        },
+        "Hormonal_acne_face": {
+            "No": 0,
+            "Yes": 1
+        },
+        "Losing_hair": {
+            "No": 0,
+            "Yes": 1
+        },
+        "Insomnia": {
+            "No": 0,
+            "Yes": 1
+        },
+        "Slow_activity": {
+            "No": 0,
+            "May be": 1,
+            "Yes": 2
+        }
+    },
+    "input_numerik": [
+        "BMI"
+    ],
+    "bmi_dihitung_dari": [
+        "Weight_kg",
+        "Height_m"
+    ],
+    "zona_risiko": {
+        "batas_bawah": 0.42,
+        "batas_atas": 0.78
+    },
+    "metrik_uji_80_20": {
+        "Akurasi (%)": 90.44,
+        "Precision (%)": 92.52,
+        "Recall (%)": 95.19,
+        "F1 (%)": 93.84,
+        "ROC-AUC (%)": 96.57
+    },
+    "metrik_cv": {
+        "Model": "Stacking (Top-3 + LogReg)",
+        "ROC-AUC": 0.941,
+        "AUC std": 0.0215,
+        "Akurasi": 0.8858,
+        "Recall": 0.9449,
+        "F1": 0.9266
+    },
+    "versi_library": {
+        "scikit-learn": "1.6.1",
+        "xgboost": "3.4.1",
+        "catboost": "1.2.10",
+        "lightgbm": "4.6.0",
+        "pandas": "2.2.3"
+    },
+    "peringatan": "Alat skrining awal, bukan diagnosis. Hubungi dokter untuk pemeriksaan."
+}
