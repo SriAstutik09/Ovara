@@ -59,4 +59,4 @@ php-fpm --fpm-config /app/docker/php-fpm.conf &
 # 3. Render Nginx port and run in foreground
 sed "s/__PORT__/${LISTEN_PORT}/g" /app/docker/nginx.conf.template > /tmp/nginx.conf
 echo "[Ovara] Starting Nginx on port ${LISTEN_PORT}..."
-exec nginx -c /tmp/nginx.conf -g "daemon off;"
+exec nginx -e /dev/stderr -c /tmp/nginx.conf -g "daemon off;"

@@ -3,7 +3,7 @@
 # ==============================================================================
 FROM node:22-alpine AS frontend-builder
 
-WORKDIR /build
+WORKDIR /tmp/frontend/app
 COPY package.json package-lock.json* ./
 RUN npm ci
 COPY vite.config.js ./
@@ -55,7 +55,7 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 
 # 3. Copy application files & built Vite frontend assets
 COPY . /app
-COPY --from=frontend-builder /build/public/build /app/public/build
+COPY --from=frontend-builder /tmp/frontend/app/public/build /app/public/build
 
 RUN composer dump-autoload --optimize --no-dev --no-interaction \
     && sed -i 's/\r$//' /app/docker/start.sh \
@@ -65,7 +65,7 @@ RUN composer dump-autoload --optimize --no-dev --no-interaction \
                 /app/storage/framework/views \
                 /app/storage/logs \
                 /app/bootstrap/cache \
-    && chown -R 1000:1000 /app /opt/ml-venv \
+    && chown -R 1000:1000 /app /opt/ml-venv /var/log/nginx /var/lib/nginx \
     && chmod -R 775 /app/storage /app/bootstrap/cache
 
 USER 1000
