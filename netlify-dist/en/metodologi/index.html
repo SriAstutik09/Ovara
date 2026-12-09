@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="">
+    <meta name="description" content="An accessible, lab-free early Polycystic Ovary Syndrome (PCOS) screening and educational platform powered by machine learning research by Sri Astutik N.A.">
+
+    <title>Research Methodology — Ovara</title>
+
+    
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('ovara_theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,50..100,400..700;1,9..144,50..100,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="preload" as="style" href="/build/assets/app-1OpTUPqD.css" /><link rel="modulepreload" as="script" href="/build/assets/app-DZkLaot5.js" /><link rel="stylesheet" href="/build/assets/app-1OpTUPqD.css" /><script type="module" src="/build/assets/app-DZkLaot5.js"></script></head>
+<body class="antialiased selection:bg-[var(--pink-soft)] selection:text-[var(--text)]">
+    
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-[var(--pink-deep)] focus:text-white focus:font-medium">
+        Skip to main content
+    </a>
+
+    
+    <canvas id="molecules-canvas" aria-hidden="true" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    
+    <div id="cursor-halo" aria-hidden="true" class="cursor-halo"></div>
+
+    <div class="relative z-10 flex flex-col min-h-screen">
+        <header
+    x-data="ovaraHeader()"
+    :class="scrolled ? 'bg-[var(--surface-glass)] backdrop-blur-xl border-b border-[var(--pink-border)] shadow-sm' : 'bg-transparent border-b border-transparent'"
+    class="sticky top-0 z-40 transition-all duration-300"
+>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        
+        <a href="/en/" class="group inline-flex items-center gap-2.5 focus:outline-none">
+            <span class="relative flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] border border-[var(--pink-border)] transition-transform duration-300 group-hover:rotate-12">
+                <svg class="w-5 h-5 text-[var(--pink-deep)]" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <ellipse cx="14" cy="14" rx="10.5" ry="7.8" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.2"/>
+                    <circle cx="7.5" cy="10.5" r="2.1" fill="currentColor"/>
+                    <circle cx="13.5" cy="7.2" r="1.8" fill="currentColor" opacity="0.85"/>
+                    <circle cx="19.8" cy="9.8" r="2.2" fill="currentColor"/>
+                    <circle cx="21.2" cy="16.2" r="1.7" fill="currentColor" opacity="0.75"/>
+                    <circle cx="14" cy="14" r="2.6" fill="var(--red)"/>
+                </svg>
+            </span>
+            <span class="font-editorial text-xl font-semibold tracking-tight text-[var(--text)]">
+                Ovara
+            </span>
+        </a>
+
+        
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-medium">
+            <a href="/en/#beranda" class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors">
+                Home
+            </a>
+            <a href="/en/#kenali-pcos" class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors">
+                Understand PCOS
+            </a>
+            <a href="/en/#periksa" class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors">
+                Screen Now
+            </a>
+            <button
+                type="button"
+                @click="$dispatch('ovara:open-chat')"
+                class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+            >
+                Ask AI
+            </button>
+            <a href="/en/#tentang-saya" class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors">
+                About Me
+            </a>
+            <a
+                href="/en/metodologi/"
+                class="px-3 py-1.5 rounded-full transition-colors bg-[var(--pink-soft)] text-[var(--pink-deep)] font-semibold"
+            >
+                Methodology
+            </a>
+        </nav>
+
+        
+        <div class="flex items-center gap-2">
+            
+            <div
+                role="group"
+                aria-label="Switch site language"
+                class="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] font-mono text-xs"
+            >
+                <a
+                    href="/locale/id"
+                    onclick="try{sessionStorage.setItem('ovara_scroll_y',String(window.scrollY))}catch(e){}"
+                    class="px-2.5 py-1 rounded-full transition-all cursor-pointer text-[var(--muted)] hover:text-[var(--text)]"
+                    aria-current="false"
+                >
+                    ID
+                </a>
+                <a
+                    href="/locale/en"
+                    onclick="try{sessionStorage.setItem('ovara_scroll_y',String(window.scrollY))}catch(e){}"
+                    class="px-2.5 py-1 rounded-full transition-all cursor-pointer bg-[var(--pink-deep)] text-white font-semibold shadow-xs"
+                    aria-current="true"
+                >
+                    EN
+                </a>
+            </div>
+
+            
+            <button
+                type="button"
+                @click="toggleTheme()"
+                :aria-label="isDark ? 'Light mode' : 'Dark mode'"
+                class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-[var(--surface-subtle)] border border-[var(--pink-border)] text-[var(--pink-deep)] hover:scale-105 transition-transform cursor-pointer"
+            >
+                
+                <svg x-cloak x-show="isDark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+                </svg>
+                
+                <svg x-show="!isDark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z"/>
+                </svg>
+            </button>
+
+            
+            <button
+                type="button"
+                @click="mobileOpen = !mobileOpen"
+                :aria-expanded="mobileOpen.toString()"
+                :aria-label="mobileOpen ? 'Close navigation menu' : 'Open navigation menu'"
+                class="md:hidden w-9 h-9 rounded-full inline-flex items-center justify-center bg-[var(--surface-subtle)] border border-[var(--pink-border)] text-[var(--text)]"
+            >
+                <svg x-show="!mobileOpen" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h11"/>
+                </svg>
+                <svg x-cloak x-show="mobileOpen" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    
+    <div
+        x-cloak
+        x-show="mobileOpen"
+        x-transition.opacity.duration.200ms
+        class="md:hidden bg-[var(--surface)] border-b border-[var(--pink-border)] px-4 pt-2 pb-5 shadow-lg"
+    >
+        <nav aria-label="Mobile" class="flex flex-col gap-1 text-sm font-medium">
+            <a @click="mobileOpen = false" href="/en/#beranda" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]">Home</a>
+            <a @click="mobileOpen = false" href="/en/#kenali-pcos" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]">Understand PCOS</a>
+            <a @click="mobileOpen = false" href="/en/#periksa" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]">Screen Now</a>
+            <button
+                type="button"
+                @click="mobileOpen = false; $dispatch('ovara:open-chat')"
+                class="text-left px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]"
+            >
+                Ask AI
+            </button>
+            <a @click="mobileOpen = false" href="/en/#tentang-saya" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]">About Me</a>
+            <a @click="mobileOpen = false" href="/en/metodologi/" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)] text-[var(--pink-deep)] font-semibold">Methodology</a>
+        </nav>
+    </div>
+</header>
+
+        <main id="main-content" class="flex-1">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
+        
+        <section class="space-y-6" data-reveal>
+            <a href="/en/" class="inline-flex items-center gap-2 text-sm font-medium text-[var(--pink-deep)] hover:underline">
+                <span>← Back to Home</span>
+            </a>
+
+            <div class="space-y-4 max-w-3xl">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-[var(--pink-soft)]/75 border border-[var(--pink-border)] font-mono text-xs text-[var(--pink-deep)]">
+                    Scientific Transparency &amp; Model Pipeline
+                </span>
+                <h1 class="font-editorial text-3xl sm:text-5xl font-semibold leading-tight text-[var(--text)]">
+                    The Machine Learning Methodology Behind Ovara
+                </h1>
+                <p class="text-base sm:text-lg text-[var(--muted)] leading-relaxed">
+                    This page documents how the dataset was cleaned, how 7 candidate algorithms were benchmarked using repeated stratified cross-validation, and how a single unified ensemble with calibrated risk zones powers lab-free early screening.
+                </p>
+            </div>
+
+            
+            <div class="p-6 rounded-3xl bg-[var(--surface-subtle)] border border-[var(--pink-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p class="text-sm text-[var(--muted)] max-w-xl">
+                    Full experiments, before–after comparisons, calibration curves, and export code are preserved in the Google Colab notebook.
+                </p>
+                <a
+                    href="/downloads/Prediksi_PCOS_Final.ipynb"
+                    download="Prediksi_PCOS_Final.ipynb"
+                    class="inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full text-sm font-semibold btn-primary-cta shrink-0"
+                >
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 19h16"/>
+                    </svg>
+                    <span>Download Research Notebook (.ipynb)</span>
+                </a>
+            </div>
+        </section>
+
+        <div aria-hidden="true" class="relative w-full py-4 sm:py-6 overflow-hidden select-none pointer-events-none">
+    <svg class="w-full h-12 sm:h-16 text-[var(--pink-deep)]" viewBox="0 0 1440 84" fill="none" preserveAspectRatio="none">
+        <path
+            d="M0 16 C 380 76, 1060 76, 1440 16"
+            stroke="currentColor"
+            stroke-opacity="0.22"
+            stroke-width="1.5"
+            stroke-dasharray="6 6"
+        />
+        <path
+            d="M120 10 C 480 62, 960 62, 1320 10"
+            stroke="currentColor"
+            stroke-opacity="0.12"
+            stroke-width="1.2"
+        />
+    </svg>
+    <div class="absolute inset-0 flex items-center justify-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--pink-border)] shadow-2xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-soft)]"></span>
+            <span class="w-2 h-2 rounded-full bg-[var(--pink-deep)]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-soft)]"></span>
+        </span>
+    </div>
+</div>
+
+        
+        <section class="space-y-6" data-reveal>
+            <div>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text)]">
+                    Six-Stage Research Pipeline
+                </h2>
+                <p class="mt-1 text-sm text-[var(--muted)]">
+                    Engineered to prevent data leakage and eliminate conflicting dual-model outputs.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                    <article class="card-siklus p-6 space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                            01
+                        </span>
+                        <h3 class="font-editorial text-lg font-semibold text-[var(--text)]">
+                            Dataset &amp; Non-Lab Scope
+                        </h3>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Built on a PCOS symptom survey dataset (Kaggle: mdabdulkaium/pcos-dataset). Laboratory hormone and ultrasound columns were isolated strictly as an upper-bound reference in the notebook and excluded from the web screening model.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-6 space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                            02
+                        </span>
+                        <h3 class="font-editorial text-lg font-semibold text-[var(--text)]">
+                            Before–After Data Cleaning
+                        </h3>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Removed duplicate rows before and after text standardization, imputed noisy categorical entries via mode, corrected anomalous height values (&lt; 1.0 m) using median height, and recomputed clean BMI values.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-6 space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                            03
+                        </span>
+                        <h3 class="font-editorial text-lg font-semibold text-[var(--text)]">
+                            Stratified Split &amp; Objective Feature Selection
+                        </h3>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Stratified train–test splitting (80:20 primary split, 70:30 stability check) was performed BEFORE feature selection. Candidate non-lab feature sets (capped at 12 features) were scored on training folds only via Mutual Information and Repeated Stratified CV.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-6 space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                            04
+                        </span>
+                        <h3 class="font-editorial text-lg font-semibold text-[var(--text)]">
+                            Benchmarking 7 Algorithms + Hyperparameter Tuning
+                        </h3>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Seven classifiers—Logistic Regression, SVM (RBF), Random Forest, Extra Trees, XGBoost, LightGBM, and CatBoost—were tuned via 5-fold RandomizedSearchCV on training data and evaluated using 5×3 Repeated Stratified CV.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-6 space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                            05
+                        </span>
+                        <h3 class="font-editorial text-lg font-semibold text-[var(--text)]">
+                            Single Unified Ensemble &amp; Calibrated Risk Zones
+                        </h3>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            To resolve conflicting predictions from running two separate models, the top 3 tuned estimators were combined via Soft Voting and Stacking. Low/Uncertain/High zone cutoffs were calibrated from out-of-fold training probabilities.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-6 space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                            06
+                        </span>
+                        <h3 class="font-editorial text-lg font-semibold text-[var(--text)]">
+                            Holdout Test Evaluation &amp; Feature Importance
+                        </h3>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            The 20% test set was evaluated once at the end for ROC-AUC, Accuracy, Precision, Recall, F1, Brier calibration, and model-agnostic Permutation Importance.
+                        </p>
+                    </article>
+                            </div>
+        </section>
+
+        
+        <section class="space-y-6" data-reveal>
+            <div>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text)]">
+                    Live Model Performance Metrics
+                </h2>
+                <p class="mt-1 text-sm text-[var(--muted)]">
+                    Every figure below is fetched dynamically from the live ML service /schema endpoint.
+                </p>
+            </div>
+
+                            
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="card-siklus p-5">
+                        <p class="font-mono text-[11px] uppercase text-[var(--muted)]">Selected Final Model</p>
+                        <p class="mt-1.5 font-editorial text-lg font-semibold text-[var(--pink-deep)]">Stacking (Top-3 + LogReg)</p>
+                    </div>
+                    <div class="card-siklus p-5">
+                        <p class="font-mono text-[11px] uppercase text-[var(--muted)]">Selected Feature Set</p>
+                        <p class="mt-1.5 font-mono text-base font-semibold text-[var(--text)]">E_MI_Top12</p>
+                    </div>
+                    <div class="card-siklus p-5">
+                        <p class="font-mono text-[11px] uppercase text-[var(--muted)]">Cleaned Dataset Size</p>
+                        <p class="mt-1.5 font-editorial text-xl font-semibold text-[var(--text)]">
+                            675
+                            <span class="text-xs font-sans font-normal text-[var(--muted)]">participant rows</span>
+                        </p>
+                    </div>
+                    <div class="card-siklus p-5">
+                        <p class="font-mono text-[11px] uppercase text-[var(--muted)]">Risk Zone Cutoffs (OOF)</p>
+                                                    <div class="mt-1.5 space-y-1 font-mono text-xs">
+                                <p class="text-[var(--zone-low)]">Low ≤ 0.42</p>
+                                <p class="text-[var(--zone-uncertain)]">Checkup 0.42 – 0.78</p>
+                                <p class="text-[var(--red)]">High ≥ 0.78</p>
+                            </div>
+                                            </div>
+                </div>
+
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="card-siklus p-6 space-y-4">
+                        <h3 class="font-editorial text-xl font-semibold text-[var(--text)]">
+                            Holdout Test Set (80:20 Split)
+                        </h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">Accuracy</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                        90.44%
+                                    </p>
+                                </div>
+                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">Precision</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                        92.52%
+                                    </p>
+                                </div>
+                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">Sensitivity (Recall)</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                        95.19%
+                                    </p>
+                                </div>
+                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">F1 Score</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                        93.84%
+                                    </p>
+                                </div>
+                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">ROC-AUC</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                        96.57%
+                                    </p>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <div class="card-siklus p-6 space-y-4">
+                        <h3 class="font-editorial text-xl font-semibold text-[var(--text)]">
+                            Repeated Stratified CV (5×3)
+                        </h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                                                                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">Mean ROC-AUC</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                                                                    94.10%
+                                                                            </p>
+                                </div>
+                                                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">AUC Std Dev (±)</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                                                                    ±0.0215
+                                                                            </p>
+                                </div>
+                                                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">CV Accuracy</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                                                                    88.58%
+                                                                            </p>
+                                </div>
+                                                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">CV Recall</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                                                                    94.49%
+                                                                            </p>
+                                </div>
+                                                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">CV F1 Score</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                                                                    92.66%
+                                                                            </p>
+                                </div>
+                                                    </div>
+                    </div>
+                </div>
+
+                
+                <div class="card-siklus p-6 sm:p-8 space-y-4 overflow-hidden">
+                    <div>
+                        <h3 class="font-editorial text-2xl font-semibold text-[var(--text)]">
+                            Active Model Features (12 Variables)
+                        </h3>
+                        <p class="mt-1 text-sm text-[var(--muted)]">
+                            Listed in the exact column order expected during inference—every single feature can be answered without laboratory tests.
+                        </p>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-[var(--pink-border)] font-mono text-xs text-[var(--muted)]">
+                                    <th class="py-3 pr-4">Order</th>
+                                    <th class="py-3 px-4">Variable Key</th>
+                                    <th class="py-3 px-4">User-Facing Question</th>
+                                    <th class="py-3 pl-4">Type &amp; Raw Values</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[var(--pink-border)]">
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            01
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Period_type
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            How regular is your menstrual cycle usually?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            Regular · Irregular
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            02
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            BMI
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            What are your current weight and height?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            Numeric (auto-computed from weight &amp; height)
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            03
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Diagnosis_age
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Which age group do you currently belong to?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            Youth · Young adult · Adult
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            04
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Excess_facial_hair
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Do you notice coarse or dark hair growth on your face (such as upper lip or chin)?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            05
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Excess_body_hair
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Do you notice excess coarse hair growth on your body (chest, lower abdomen, or back)?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            06
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Gain_weight
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Have you experienced unexplained weight gain or found it very hard to lose weight?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · May be · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            07
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Dark_area
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Have you noticed darkened, velvety skin in body folds (such as neck creases or underarms)?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            08
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Hormonal_acne_face
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Do breakouts flare up around your period or cluster along your chin and jawline?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            09
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Insomnia
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Do you frequently have trouble falling asleep or sleeping soundly at night?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            10
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Losing_hair
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Have you experienced noticeable scalp hair shedding or thinning?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            11
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Slow_activity
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Are you generally sedentary or less physically active in your routine?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · May be · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            12
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Pimple_face
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Do you frequently experience facial pimples or breakouts?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · Yes
+                                                                                    </td>
+                                    </tr>
+                                                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                    </section>
+
+        
+        <section class="space-y-5" data-reveal>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text)]">
+                Seven Benchmarked Algorithms
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                        <h3 class="font-mono text-sm font-semibold text-[var(--pink-deep)]">Logistic Regression</h3>
+                        <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">Regularized linear baseline; strong resistance to overfitting on compact binary/ordinal tabular data.</p>
+                    </div>
+                                    <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                        <h3 class="font-mono text-sm font-semibold text-[var(--pink-deep)]">SVM (RBF)</h3>
+                        <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">Captures smooth non-linear decision boundaries across standardized feature space.</p>
+                    </div>
+                                    <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                        <h3 class="font-mono text-sm font-semibold text-[var(--pink-deep)]">Random Forest</h3>
+                        <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">Bagged decision-tree ensemble offering strong resilience to survey noise.</p>
+                    </div>
+                                    <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                        <h3 class="font-mono text-sm font-semibold text-[var(--pink-deep)]">Extra Trees</h3>
+                        <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">Randomized split thresholds that further reduce estimator variance.</p>
+                    </div>
+                                    <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                        <h3 class="font-mono text-sm font-semibold text-[var(--pink-deep)]">XGBoost</h3>
+                        <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">Regularized gradient-boosted trees tailored for tabular interactions.</p>
+                    </div>
+                                    <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                        <h3 class="font-mono text-sm font-semibold text-[var(--pink-deep)]">LightGBM</h3>
+                        <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">Efficient leaf-wise gradient boosting with fine-grained complexity regularization.</p>
+                    </div>
+                                    <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                        <h3 class="font-mono text-sm font-semibold text-[var(--pink-deep)]">CatBoost</h3>
+                        <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">Ordered boosting architecture engineered to curb overfitting on smaller datasets.</p>
+                    </div>
+                            </div>
+        </section>
+
+        
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8" data-reveal>
+            <div class="lg:col-span-7 card-siklus p-6 sm:p-8 space-y-4">
+                <h2 class="font-editorial text-2xl font-semibold text-[var(--text)]">
+                    Study Limitations &amp; Scientific Caution
+                </h2>
+                <div class="space-y-4">
+                                            <div class="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                            <h3 class="font-semibold text-sm text-[var(--text)]">Modest Sample Size</h3>
+                            <p class="mt-1 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">With roughly 675–680 cleaned rows, small 1–2% metric differences fall within sampling variance; repeated CV and holdout test scores should be interpreted together.</p>
+                        </div>
+                                            <div class="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                            <h3 class="font-semibold text-sm text-[var(--text)]">Single External Survey Source</h3>
+                            <p class="mt-1 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">Records originate from a single public dataset, meaning demographic patterns, dietary habits, and self-reporting may differ from Indonesian populations.</p>
+                        </div>
+                                            <div class="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                            <h3 class="font-semibold text-sm text-[var(--text)]">Need for Local Clinical Validation</h3>
+                            <p class="mt-1 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">Any clinical deployment requires prospective validation with local patient cohorts verified by physicians using Rotterdam Criteria.</p>
+                        </div>
+                                            <div class="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                            <h3 class="font-semibold text-sm text-[var(--text)]">Non-Lab Screening Scope</h3>
+                            <p class="mt-1 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">Omitting blood hormone panels and ultrasound makes early awareness widely accessible, but means outputs serve strictly as a prompt to seek medical care—never a diagnosis.</p>
+                        </div>
+                                    </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-6">
+                <div class="card-siklus p-6 sm:p-8 space-y-4">
+                    <h2 class="font-editorial text-2xl font-semibold text-[var(--text)]">
+                        Privacy &amp; Security Commitment
+                    </h2>
+                    <ul class="space-y-3">
+                                                    <li class="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                                <span class="mt-1.5 w-2 h-2 rounded-full bg-[var(--pink-deep)] shrink-0"></span>
+                                <span>Zero Health Data Storage: Questionnaire answers and predicted probabilities are processed transiently in memory and NEVER saved to any database or server log file.</span>
+                            </li>
+                                                    <li class="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                                <span class="mt-1.5 w-2 h-2 rounded-full bg-[var(--pink-deep)] shrink-0"></span>
+                                <span>Minimal AI Context Sharing: Clicking &quot;Ask AI about this result&quot; passes only the risk zone label and percentage estimate—none of your individual symptom answers.</span>
+                            </li>
+                                                    <li class="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                                <span class="mt-1.5 w-2 h-2 rounded-full bg-[var(--pink-deep)] shrink-0"></span>
+                                <span>Server-Side Credential Protection: Both FastAPI ML calls and Gemini API requests happen strictly on the Laravel backend, protected by CSRF tokens and per-IP rate limiting.</span>
+                            </li>
+                                            </ul>
+                </div>
+
+                                    <div class="card-siklus p-6 space-y-3">
+                        <h3 class="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
+                            Training Environment Library Versions
+                        </h3>
+                        <div class="flex flex-wrap gap-2">
+                                                            <span class="px-3 py-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] font-mono text-xs text-[var(--text)]">
+                                    scikit-learn==1.6.1
+                                </span>
+                                                            <span class="px-3 py-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] font-mono text-xs text-[var(--text)]">
+                                    xgboost==3.4.1
+                                </span>
+                                                            <span class="px-3 py-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] font-mono text-xs text-[var(--text)]">
+                                    catboost==1.2.10
+                                </span>
+                                                            <span class="px-3 py-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] font-mono text-xs text-[var(--text)]">
+                                    lightgbm==4.6.0
+                                </span>
+                                                            <span class="px-3 py-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] font-mono text-xs text-[var(--text)]">
+                                    pandas==2.2.3
+                                </span>
+                                                    </div>
+                    </div>
+                            </div>
+        </section>
+    </div>
+        </main>
+
+        <footer class="relative mt-16 border-t border-[var(--pink-border)] bg-[var(--surface)]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            
+            <div class="md:col-span-7 space-y-3">
+                <div class="inline-flex items-center gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-[var(--pink-deep)]"></span>
+                    <span class="font-editorial text-xl font-semibold text-[var(--text)]">
+                        Ovara
+                    </span>
+                </div>
+                <p class="text-sm text-[var(--muted)] max-w-xl leading-relaxed">
+                    An early self-screening tool, not a medical diagnosis. Always consult a qualified physician.
+                </p>
+                <p class="text-xs font-mono text-[var(--muted)]/90">
+                    Privacy first: your questionnaire answers and screening results are never saved in any database or server log.
+                </p>
+            </div>
+
+            
+            <div class="md:col-span-5 flex flex-col sm:flex-row md:justify-end gap-4 sm:items-center">
+                <a
+                    href="/en/metodologi/"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium btn-secondary-siklus"
+                >
+                    <span>Methodology</span>
+                </a>
+                <a
+                    href="/downloads/Prediksi_PCOS_Final.ipynb"
+                    download="Prediksi_PCOS_Final.ipynb"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium btn-secondary-siklus"
+                >
+                    <svg class="w-4 h-4 text-[var(--pink-deep)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 19h16"/>
+                    </svg>
+                    <span>Download Notebook</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-[var(--pink-border)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--muted)]">
+            <p>© 2026 Sri Astutik N.A. Machine Learning Research Project.</p>
+            <a href="#beranda" class="inline-flex items-center gap-1.5 font-medium text-[var(--pink-deep)] hover:underline">
+                <span>Back to top</span>
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</footer>
+    </div>
+
+    <div
+    id="tanya-ai"
+    x-data="ovaraChat(JSON.parse('{\u0022historyUrl\u0022:\u0022\\\/api\\\/chat\\\/history\u0022,\u0022sendUrl\u0022:\u0022\\\/api\\\/chat\u0022,\u0022clearUrl\u0022:\u0022\\\/api\\\/chat\u0022,\u0022csrfToken\u0022:null,\u0022fallbackError\u0022:\u0022Sorry, the AI assistant is currently busy or unreachable. Please try again in a moment.\u0022}'))"
+    class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end"
+>
+    
+    <div
+        x-cloak
+        x-show="open"
+        x-transition:enter="transition ease-out duration-250"
+        x-transition:enter-start="opacity-0 translate-y-4 scale-95"
+        x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+        x-transition:leave="transition ease-in duration-180"
+        x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+        x-transition:leave-end="opacity-0 translate-y-4 scale-95"
+        class="mb-3 w-[calc(100vw-2rem)] sm:w-[390px] max-h-[78vh] flex flex-col rounded-[1.75rem] bg-[var(--surface)] border border-[var(--pink-border)] shadow-2xl overflow-hidden"
+        role="dialog"
+        aria-label="Ovara Educational Assistant"
+    >
+        
+        <div class="p-4 bg-[var(--surface-subtle)] border-b border-[var(--pink-border)] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                
+                <div class="w-10 h-10 rounded-full bg-[var(--pink-deep)] text-white flex items-center justify-center shadow-xs shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8" stroke-dasharray="3 2"/>
+                        <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-editorial text-base font-semibold text-[var(--text)] leading-tight">
+                        Ovara Educational Assistant
+                    </h3>
+                    <p class="font-mono text-[10px] text-[var(--pink-deep)]">
+                        Powered by Gemini AI
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <button
+                    type="button"
+                    x-show="messages.length > 0"
+                    @click="clearConversation()"
+                    title="Clear chat"
+                    aria-label="Clear chat"
+                    class="p-2 rounded-full text-[var(--muted)] hover:text-[var(--red)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
+                >
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/>
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    @click="open = false"
+                    aria-label="Close"
+                    class="p-2 rounded-full text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
+                >
+                    ✕
+                </button>
+            </div>
+        </div>
+
+        
+        <div
+            x-cloak
+            x-show="resultContext"
+            class="px-4 py-2 bg-[var(--pink-soft)]/60 border-b border-[var(--pink-border)] flex items-center justify-between gap-2 text-[11px]"
+        >
+            <span class="font-medium text-[var(--text)] truncate">
+                <span x-text="'Active result context: __ZONE__ (__PCT__%) — personal answers excluded'.replace('__ZONE__', resultContext?.zoneTitle || '').replace('__PCT__', resultContext?.percentage ?? '')"></span>
+            </span>
+            <button
+                type="button"
+                @click="detachContext()"
+                class="font-mono text-[10px] underline text-[var(--pink-deep)] shrink-0 cursor-pointer"
+            >
+                Detach result context
+            </button>
+        </div>
+
+        
+        <div x-ref="scrollBox" class="flex-1 overflow-y-auto p-4 space-y-3 max-h-[340px]" aria-live="polite">
+            
+            <div class="flex items-start gap-2.5">
+                <div class="p-3.5 rounded-2xl rounded-tl-sm bg-[var(--surface-subtle)] border border-[var(--pink-border)] text-xs sm:text-sm text-[var(--text)] leading-relaxed">
+                    Hello! I am the Ovara educational assistant. Feel free to ask about PCOS signs, how doctors evaluate PCOS, balanced nutrition, or what your screening zone means.
+                </div>
+            </div>
+
+            
+            <div x-show="messages.length === 0" class="pt-1 space-y-1.5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
+                    Quick prompts:
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                                            <button
+                            type="button"
+                            @click="sendQuickPrompt('What are the most common signs of PCOS?')"
+                            class="text-left text-xs px-3 py-1.5 rounded-2xl bg-[var(--pink-soft)]/55 hover:bg-[var(--pink-soft)] text-[var(--text)] border border-[var(--pink-border)] transition-colors cursor-pointer"
+                        >
+                            What are the most common signs of PCOS?
+                        </button>
+                                            <button
+                            type="button"
+                            @click="sendQuickPrompt('What kind of diet and exercise support PCOS best?')"
+                            class="text-left text-xs px-3 py-1.5 rounded-2xl bg-[var(--pink-soft)]/55 hover:bg-[var(--pink-soft)] text-[var(--text)] border border-[var(--pink-border)] transition-colors cursor-pointer"
+                        >
+                            What kind of diet and exercise support PCOS best?
+                        </button>
+                                            <button
+                            type="button"
+                            @click="sendQuickPrompt('How do doctors use the Rotterdam criteria?')"
+                            class="text-left text-xs px-3 py-1.5 rounded-2xl bg-[var(--pink-soft)]/55 hover:bg-[var(--pink-soft)] text-[var(--text)] border border-[var(--pink-border)] transition-colors cursor-pointer"
+                        >
+                            How do doctors use the Rotterdam criteria?
+                        </button>
+                                            <button
+                            type="button"
+                            @click="sendQuickPrompt('What does my screening zone mean?')"
+                            class="text-left text-xs px-3 py-1.5 rounded-2xl bg-[var(--pink-soft)]/55 hover:bg-[var(--pink-soft)] text-[var(--text)] border border-[var(--pink-border)] transition-colors cursor-pointer"
+                        >
+                            What does my screening zone mean?
+                        </button>
+                                    </div>
+            </div>
+
+            
+            <template x-for="(msg, mIdx) in messages" :key="mIdx">
+                <div :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
+                    <div
+                        :class="msg.role === 'user'
+                            ? 'bg-[var(--pink-deep)] text-white rounded-2xl rounded-br-sm'
+                            : 'bg-[var(--surface-subtle)] text-[var(--text)] border border-[var(--pink-border)] rounded-2xl rounded-tl-sm'"
+                        class="max-w-[85%] px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-line"
+                        x-text="msg.text"
+                    ></div>
+                </div>
+            </template>
+
+            
+            <div x-cloak x-show="loading" class="flex justify-start">
+                <div class="px-4 py-2.5 rounded-2xl rounded-tl-sm bg-[var(--surface-subtle)] border border-[var(--pink-border)] inline-flex items-center gap-2">
+                    <span class="flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-deep)] animate-bounce"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-deep)] animate-bounce [animation-delay:120ms]"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-deep)] animate-bounce [animation-delay:240ms]"></span>
+                    </span>
+                    <span class="font-mono text-[11px] text-[var(--muted)]">Thoughtfully composing a reply...</span>
+                </div>
+            </div>
+
+            
+            <div x-cloak x-show="error" class="p-3 rounded-xl bg-[var(--pink-soft)]/60 border border-[var(--red)] text-xs text-[var(--text)]" x-text="error"></div>
+        </div>
+
+        
+        <form @submit.prevent="sendMessage()" class="p-3 bg-[var(--surface)] border-t border-[var(--pink-border)] space-y-2">
+            <div class="flex items-center gap-2">
+                <label for="ovara-chat-input" class="sr-only">Ask a question about PCOS...</label>
+                <input
+                    id="ovara-chat-input"
+                    x-ref="chatInput"
+                    type="text"
+                    maxlength="800"
+                    x-model="input"
+                    :disabled="loading"
+                    placeholder="Ask a question about PCOS..."
+                    class="flex-1 px-3.5 py-2.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] text-xs sm:text-sm text-[var(--text)] focus:border-[var(--pink-deep)] focus:outline-none"
+                >
+                <button
+                    type="submit"
+                    :disabled="loading || !input.trim()"
+                    class="px-4 py-2.5 rounded-full bg-[var(--pink-deep)] text-white text-xs sm:text-sm font-semibold disabled:opacity-45 cursor-pointer"
+                >
+                    Send
+                </button>
+            </div>
+            <p class="text-[10px] text-[var(--muted)] leading-snug px-1">
+                For educational awareness only—not a medical diagnosis or prescription. For sudden severe pain or heavy bleeding, seek emergency care immediately.
+            </p>
+        </form>
+    </div>
+
+    
+    <button
+        type="button"
+        @click="toggleChat()"
+        :aria-expanded="open.toString()"
+        class="group inline-flex items-center gap-2.5 pl-3.5 pr-4 py-3 rounded-full bg-[var(--pink-deep)] text-white shadow-lg hover:scale-105 transition-transform cursor-pointer"
+    >
+        <span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+            </svg>
+        </span>
+        <span class="font-semibold text-sm">Ask AI</span>
+    </button>
+</div>
+</body>
+</html>

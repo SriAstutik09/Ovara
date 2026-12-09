@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="">
+    <meta name="description" content="An accessible, lab-free early Polycystic Ovary Syndrome (PCOS) screening and educational platform powered by machine learning research by Sri Astutik N.A.">
+
+    <title>Ovara — Understanding &amp; Recognizing Early PCOS Signals</title>
+
+    
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('ovara_theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,50..100,400..700;1,9..144,50..100,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="preload" as="style" href="/build/assets/app-1OpTUPqD.css" /><link rel="modulepreload" as="script" href="/build/assets/app-DZkLaot5.js" /><link rel="stylesheet" href="/build/assets/app-1OpTUPqD.css" /><script type="module" src="/build/assets/app-DZkLaot5.js"></script></head>
+<body class="antialiased selection:bg-[var(--pink-soft)] selection:text-[var(--text)]">
+    
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-[var(--pink-deep)] focus:text-white focus:font-medium">
+        Skip to main content
+    </a>
+
+    
+    <canvas id="molecules-canvas" aria-hidden="true" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    
+    <div id="cursor-halo" aria-hidden="true" class="cursor-halo"></div>
+
+    <div class="relative z-10 flex flex-col min-h-screen">
+        <header
+    x-data="ovaraHeader()"
+    :class="scrolled ? 'bg-[var(--surface-glass)] backdrop-blur-xl border-b border-[var(--pink-border)] shadow-sm' : 'bg-transparent border-b border-transparent'"
+    class="sticky top-0 z-40 transition-all duration-300"
+>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        
+        <a href="/en/" class="group inline-flex items-center gap-2.5 focus:outline-none">
+            <span class="relative flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] border border-[var(--pink-border)] transition-transform duration-300 group-hover:rotate-12">
+                <svg class="w-5 h-5 text-[var(--pink-deep)]" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <ellipse cx="14" cy="14" rx="10.5" ry="7.8" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.2"/>
+                    <circle cx="7.5" cy="10.5" r="2.1" fill="currentColor"/>
+                    <circle cx="13.5" cy="7.2" r="1.8" fill="currentColor" opacity="0.85"/>
+                    <circle cx="19.8" cy="9.8" r="2.2" fill="currentColor"/>
+                    <circle cx="21.2" cy="16.2" r="1.7" fill="currentColor" opacity="0.75"/>
+                    <circle cx="14" cy="14" r="2.6" fill="var(--red)"/>
+                </svg>
+            </span>
+            <span class="font-editorial text-xl font-semibold tracking-tight text-[var(--text)]">
+                Ovara
+            </span>
+        </a>
+
+        
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-medium">
+            <a href="#beranda" class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors">
+                Home
+            </a>
+            <a href="#kenali-pcos" class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors">
+                Understand PCOS
+            </a>
+            <a href="#periksa" class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors">
+                Screen Now
+            </a>
+            <button
+                type="button"
+                @click="$dispatch('ovara:open-chat')"
+                class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+            >
+                Ask AI
+            </button>
+            <a href="#tentang-saya" class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors">
+                About Me
+            </a>
+            <a
+                href="/en/metodologi/"
+                class="px-3 py-1.5 rounded-full transition-colors text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)]"
+            >
+                Methodology
+            </a>
+        </nav>
+
+        
+        <div class="flex items-center gap-2">
+            
+            <div
+                role="group"
+                aria-label="Switch site language"
+                class="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] font-mono text-xs"
+            >
+                <a
+                    href="/locale/id"
+                    onclick="try{sessionStorage.setItem('ovara_scroll_y',String(window.scrollY))}catch(e){}"
+                    class="px-2.5 py-1 rounded-full transition-all cursor-pointer text-[var(--muted)] hover:text-[var(--text)]"
+                    aria-current="false"
+                >
+                    ID
+                </a>
+                <a
+                    href="/locale/en"
+                    onclick="try{sessionStorage.setItem('ovara_scroll_y',String(window.scrollY))}catch(e){}"
+                    class="px-2.5 py-1 rounded-full transition-all cursor-pointer bg-[var(--pink-deep)] text-white font-semibold shadow-xs"
+                    aria-current="true"
+                >
+                    EN
+                </a>
+            </div>
+
+            
+            <button
+                type="button"
+                @click="toggleTheme()"
+                :aria-label="isDark ? 'Light mode' : 'Dark mode'"
+                class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-[var(--surface-subtle)] border border-[var(--pink-border)] text-[var(--pink-deep)] hover:scale-105 transition-transform cursor-pointer"
+            >
+                
+                <svg x-cloak x-show="isDark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+                </svg>
+                
+                <svg x-show="!isDark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z"/>
+                </svg>
+            </button>
+
+            
+            <button
+                type="button"
+                @click="mobileOpen = !mobileOpen"
+                :aria-expanded="mobileOpen.toString()"
+                :aria-label="mobileOpen ? 'Close navigation menu' : 'Open navigation menu'"
+                class="md:hidden w-9 h-9 rounded-full inline-flex items-center justify-center bg-[var(--surface-subtle)] border border-[var(--pink-border)] text-[var(--text)]"
+            >
+                <svg x-show="!mobileOpen" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h11"/>
+                </svg>
+                <svg x-cloak x-show="mobileOpen" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    
+    <div
+        x-cloak
+        x-show="mobileOpen"
+        x-transition.opacity.duration.200ms
+        class="md:hidden bg-[var(--surface)] border-b border-[var(--pink-border)] px-4 pt-2 pb-5 shadow-lg"
+    >
+        <nav aria-label="Mobile" class="flex flex-col gap-1 text-sm font-medium">
+            <a @click="mobileOpen = false" href="#beranda" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]">Home</a>
+            <a @click="mobileOpen = false" href="#kenali-pcos" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]">Understand PCOS</a>
+            <a @click="mobileOpen = false" href="#periksa" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]">Screen Now</a>
+            <button
+                type="button"
+                @click="mobileOpen = false; $dispatch('ovara:open-chat')"
+                class="text-left px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]"
+            >
+                Ask AI
+            </button>
+            <a @click="mobileOpen = false" href="#tentang-saya" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]">About Me</a>
+            <a @click="mobileOpen = false" href="/en/metodologi/" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)] text-[var(--pink-deep)] font-semibold">Methodology</a>
+        </nav>
+    </div>
+</header>
+
+        <main id="main-content" class="flex-1">
+                <section id="beranda" class="relative pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            
+            <div class="lg:col-span-6 space-y-6" data-reveal>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--pink-soft)]/70 border border-[var(--pink-border)]">
+                    <span class="w-2 h-2 rounded-full bg-[var(--pink-deep)]"></span>
+                    <span class="font-mono text-xs font-medium tracking-wide text-[var(--pink-deep)]">
+                        Machine Learning Research &amp; Reproductive Wellbeing
+                    </span>
+                </div>
+
+                <h1 class="font-editorial text-4xl sm:text-5xl xl:text-[3.45rem] font-semibold leading-[1.1] tracking-tight text-[var(--text)]">
+                    Reading Your
+                    <span class="accent-cycle-word">Cycle</span>
+                    and Recognizing PCOS Earlier Through Data
+                </h1>
+
+                <p class="text-base sm:text-lg font-medium text-[var(--text)]/90 leading-relaxed">
+                    A gentle, non-invasive early PCOS screening approach powered by machine learning—using everyday body signals without requiring lab tests.
+                </p>
+
+                <p class="text-sm sm:text-base text-[var(--muted)] leading-relaxed">
+                    Polycystic Ovary Syndrome (PCOS) is a hormonal and metabolic condition affecting roughly 1 in 10 women of reproductive age. Because its symptoms vary widely and are often brushed off as ordinary period troubles, many go undiagnosed for years.
+                </p>
+
+                
+                <div class="pt-1 flex flex-wrap items-center gap-3.5">
+                    <a
+                        href="#periksa"
+                        class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-semibold text-sm sm:text-base btn-primary-cta"
+                    >
+                        <span>Start Early Check</span>
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </a>
+
+                    <a
+                        href="/en/metodologi/"
+                        class="inline-flex items-center gap-2 px-5 py-3.5 rounded-full font-medium text-sm sm:text-base btn-secondary-siklus"
+                    >
+                        <span>Explore Methodology</span>
+                    </a>
+                </div>
+
+                
+                <div class="relative pt-4" aria-label="Research model summary metrics">
+                    <div aria-hidden="true" class="orbit-ring absolute -left-5 -top-1 w-28 h-28 opacity-75"></div>
+                    <div aria-hidden="true" class="orbit-ring-solid absolute right-6 -bottom-3 w-24 h-24 opacity-65"></div>
+
+                    <div class="relative grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        
+                        <div class="p-4 rounded-2xl bg-[var(--surface)]/90 backdrop-blur-xs border border-[var(--pink-border)]">
+                            <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
+                                Cleaned Survey Records
+                            </p>
+                            <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                                                    675
+                                    <span class="text-xs font-sans font-normal text-[var(--muted)]">participants</span>
+                                                            </p>
+                        </div>
+
+                        
+                        <div class="p-4 rounded-2xl bg-[var(--surface)]/90 backdrop-blur-xs border border-[var(--pink-border)]">
+                            <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
+                                Final Unified Model
+                            </p>
+                            <p class="mt-1.5 font-semibold text-sm leading-snug text-[var(--pink-deep)]">
+                                Stacking (Top-3 + LogReg)
+                            </p>
+                        </div>
+
+                        
+                        <div class="p-4 rounded-2xl bg-[var(--surface)]/90 backdrop-blur-xs border border-[var(--pink-border)]">
+                            <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
+                                Test ROC-AUC / Accuracy
+                            </p>
+                                                            <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                    96.57%
+                                </p>
+                                                                    <p class="font-mono text-[11px] text-[var(--muted)]">
+                                        Test accuracy 90.44%
+                                    </p>
+                                                                                    </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="lg:col-span-6 relative" data-reveal>
+                
+                <div aria-hidden="true" class="orbit-ring hidden sm:block absolute -inset-4 lg:-inset-6"></div>
+                <div aria-hidden="true" class="orbit-ring-solid hidden sm:block absolute -inset-2 lg:-inset-3"></div>
+
+                <div
+                    x-data="ovaraViewer3d(JSON.parse('[{\u0022id\u0022:\u0022follicles\u0022,\u0022label\u0022:\u0022Polycystic \\\/ PCOS Ovary (Right)\u0022,\u0022detail\u0022:\u0022Slightly enlarged ovary featuring numerous raised small follicles across its cortex where full egg maturation pauses due to hormonal signaling imbalance.\u0022},{\u0022id\u0022:\u0022stroma\u0022,\u0022label\u0022:\u0022Uterus \\u0026 Fallopian Tubes\u0022,\u0022detail\u0022:\u0022Cross-section of the endometrial uterine cavity, cervix, and fallopian tubes. Infrequent ovulation in PCOS directly affects menstrual cycle regularity.\u0022},{\u0022id\u0022:\u0022hormone_signal\u0022,\u0022label\u0022:\u0022Comparison: Normal Ovary (Left)\u0022,\u0022detail\u0022:\u0022Normal-sized ovary with a smooth cortical surface, maturing and releasing a dominant egg regularly each cycle.\u0022}]'))"
+                    data-glb-url=""
+                    class="viewer-pedestal-stage relative z-10 p-4 sm:p-5"
+                >
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--surface)]/85 border border-[var(--pink-border)] font-mono text-[11px] text-[var(--muted)]">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-deep)]"></span>
+                            Educational illustration, not medical imaging
+                        </span>
+
+                        <div class="flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                data-ovary-reset
+                                class="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--surface)]/90 border border-[var(--pink-border)] text-[var(--text)] hover:border-[var(--pink-deep)] transition-colors cursor-pointer"
+                            >
+                                Reset view
+                            </button>
+                            <button
+                                type="button"
+                                data-ovary-fullscreen
+                                data-enter-label="Fullscreen"
+                                data-exit-label="Exit fullscreen"
+                                class="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--surface)]/90 border border-[var(--pink-border)] text-[var(--text)] hover:border-[var(--pink-deep)] transition-colors cursor-pointer"
+                            >
+                                <span data-ovary-fullscreen-label>Fullscreen</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    
+                    <div class="relative w-full h-[320px] sm:h-[380px] lg:h-[400px] rounded-2xl overflow-hidden">
+                        <div data-ovary-canvas-wrap class="w-full h-full"></div>
+
+                        
+                        <div data-ovary-hotspots class="absolute inset-0 pointer-events-none">
+                                                            <button
+                                    type="button"
+                                    data-hotspot-id="follicles"
+                                    @click="selectHotspot('follicles')"
+                                    :aria-label="'Polycystic / PCOS Ovary (Right)'"
+                                    class="absolute top-0 left-0 w-7 h-7 rounded-full flex items-center justify-center font-mono text-xs font-semibold bg-[var(--surface)]/95 text-[var(--pink-deep)] border-2 border-[var(--pink-deep)] shadow-md hover:scale-110 transition-transform cursor-pointer"
+                                    style="opacity: 0"
+                                >
+                                    1
+                                </button>
+                                                            <button
+                                    type="button"
+                                    data-hotspot-id="stroma"
+                                    @click="selectHotspot('stroma')"
+                                    :aria-label="'Uterus &amp;amp; Fallopian Tubes'"
+                                    class="absolute top-0 left-0 w-7 h-7 rounded-full flex items-center justify-center font-mono text-xs font-semibold bg-[var(--surface)]/95 text-[var(--pink-deep)] border-2 border-[var(--pink-deep)] shadow-md hover:scale-110 transition-transform cursor-pointer"
+                                    style="opacity: 0"
+                                >
+                                    2
+                                </button>
+                                                            <button
+                                    type="button"
+                                    data-hotspot-id="hormone_signal"
+                                    @click="selectHotspot('hormone_signal')"
+                                    :aria-label="'Comparison: Normal Ovary (Left)'"
+                                    class="absolute top-0 left-0 w-7 h-7 rounded-full flex items-center justify-center font-mono text-xs font-semibold bg-[var(--surface)]/95 text-[var(--pink-deep)] border-2 border-[var(--pink-deep)] shadow-md hover:scale-110 transition-transform cursor-pointer"
+                                    style="opacity: 0"
+                                >
+                                    3
+                                </button>
+                                                    </div>
+
+                        
+                        <div
+                            x-cloak
+                            x-show="activeHotspot"
+                            x-transition.opacity.duration.200ms
+                            class="absolute left-3 right-3 bottom-3 sm:right-auto sm:max-w-xs p-3 rounded-xl bg-[var(--surface)]/95 backdrop-blur-md border border-[var(--pink-border)] shadow-md"
+                        >
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="font-semibold text-xs text-[var(--pink-deep)]" x-text="activeHotspot?.label"></p>
+                                <button
+                                    type="button"
+                                    @click="activeHotspot = null"
+                                    class="text-[var(--muted)] hover:text-[var(--text)] text-xs leading-none px-1 cursor-pointer"
+                                    aria-label="Close"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                            <p class="mt-1 text-xs text-[var(--muted)] leading-relaxed" x-text="activeHotspot?.detail"></p>
+                        </div>
+
+                        
+                        <div data-ovary-fallback class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[var(--surface-subtle)]">
+                            <svg class="w-60 h-40 text-[var(--pink-deep)]" viewBox="0 0 260 170" role="img" aria-label="Anatomical illustration of the uterus comparing a normal ovary and a polycystic ovary">
+                                
+                                <path d="M98 52 C 62 42, 34 52, 36 86" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+                                <path d="M162 52 C 198 42, 226 52, 224 86" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+                                
+                                <path d="M95 48 C 112 28, 148 28, 165 48 L 146 105 L 144 148 L 116 148 L 114 105 Z" fill="var(--pink-soft)" stroke="currentColor" stroke-width="2.2"/>
+                                <path d="M106 54 L 154 54 L 134 102 L 126 102 Z" fill="currentColor" opacity="0.32"/>
+                                
+                                <ellipse cx="56" cy="88" rx="19" ry="14" fill="#F6D2D8" stroke="currentColor" stroke-width="1.8"/>
+                                
+                                <ellipse cx="204" cy="88" rx="23" ry="18" fill="var(--pink-soft)" stroke="currentColor" stroke-width="1.8"/>
+                                <circle cx="194" cy="81" r="4" fill="#FFF4EA" stroke="currentColor" stroke-width="1.2"/>
+                                <circle cx="206" cy="78" r="4.5" fill="#FFF4EA" stroke="currentColor" stroke-width="1.2"/>
+                                <circle cx="216" cy="85" r="4" fill="#FFF4EA" stroke="currentColor" stroke-width="1.2"/>
+                                <circle cx="196" cy="94" r="4.2" fill="#FFF4EA" stroke="currentColor" stroke-width="1.2"/>
+                                <circle cx="210" cy="96" r="4.5" fill="#FFF4EA" stroke="currentColor" stroke-width="1.2"/>
+                            </svg>
+                            <p class="mt-2 text-xs text-[var(--muted)]">Showing static illustration fallback (WebGL is unavailable on this device).</p>
+                        </div>
+                    </div>
+
+                    <p class="mt-2 text-center font-mono text-[11px] text-[var(--muted)]">
+                        Drag freely in all directions (360°) · Scroll or pinch to zoom
+                    </p>
+
+                    
+                    <div class="mt-3 p-3.5 sm:p-4 rounded-2xl bg-[var(--surface)]/92 border border-[var(--pink-border)]">
+                        <p class="font-mono text-[10px] uppercase tracking-widest text-[var(--pink-deep)]">
+                            Interactive 360° Visual Study
+                        </p>
+                        <h2 class="mt-0.5 font-editorial text-base sm:text-lg font-semibold text-[var(--text)]">
+                            Uterine Anatomy: Normal Ovary vs Polycystic Ovary (PCOS)
+                        </h2>
+                        <p class="mt-1 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                            An educational 3D comparison showing the uterus, fallopian tubes, a smooth normal ovary on the left, and a polycystic ovary with raised peripheral follicles on the right.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <div aria-hidden="true" class="relative w-full py-4 sm:py-6 overflow-hidden select-none pointer-events-none">
+    <svg class="w-full h-12 sm:h-16 text-[var(--pink-deep)]" viewBox="0 0 1440 84" fill="none" preserveAspectRatio="none">
+        <path
+            d="M0 16 C 380 76, 1060 76, 1440 16"
+            stroke="currentColor"
+            stroke-opacity="0.22"
+            stroke-width="1.5"
+            stroke-dasharray="6 6"
+        />
+        <path
+            d="M120 10 C 480 62, 960 62, 1320 10"
+            stroke="currentColor"
+            stroke-opacity="0.12"
+            stroke-width="1.2"
+        />
+    </svg>
+    <div class="absolute inset-0 flex items-center justify-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--pink-border)] shadow-2xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-soft)]"></span>
+            <span class="w-2 h-2 rounded-full bg-[var(--pink-deep)]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-soft)]"></span>
+        </span>
+    </div>
+</div>
+
+    <section id="kenali-pcos" aria-labelledby="learn-heading" class="relative py-14 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        
+        <div class="max-w-3xl space-y-4" data-reveal>
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--pink-soft)]/70 border border-[var(--pink-border)] font-mono text-xs text-[var(--pink-deep)]">
+                Listen to Body Signals
+            </span>
+            <h2 id="learn-heading" class="font-editorial text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold leading-tight text-[var(--text)]">
+                What Is PCOS &amp; Which Signs Matter?
+            </h2>
+            <p class="text-base sm:text-lg text-[var(--muted)] leading-relaxed">
+                PCOS goes beyond monthly calendars—it reflects a delicate conversation between reproductive hormones and metabolism. Every woman’s experience is unique, ranging from subtle shifts to pronounced daily symptoms.
+            </p>
+        </div>
+
+        
+        <div class="space-y-6" data-reveal>
+            <div>
+                <h3 class="font-editorial text-2xl font-semibold text-[var(--text)]">
+                    Common Signs &amp; Symptoms
+                </h3>
+                <p class="mt-1 text-sm text-[var(--muted)]">
+                    Seven everyday signals frequently observed during reproductive years:
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                                    <article class="card-siklus p-6 flex flex-col justify-between relative overflow-hidden">
+                        <div aria-hidden="true" class="absolute -right-5 -top-5 w-20 h-20 rounded-full border border-dashed border-[var(--pink-border)]"></div>
+                        <div>
+                            <div class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                                01
+                            </div>
+                            <h4 class="mt-4 font-editorial text-lg font-semibold text-[var(--text)] leading-snug">
+                                Irregular or Infrequent Periods
+                            </h4>
+                            <p class="mt-2 text-sm text-[var(--muted)] leading-relaxed">
+                                Cycles stretching past 35 days, fewer than 8–9 periods per year, or months without menstruation due to infrequent ovulation.
+                            </p>
+                        </div>
+                    </article>
+                                    <article class="card-siklus p-6 flex flex-col justify-between relative overflow-hidden">
+                        <div aria-hidden="true" class="absolute -right-5 -top-5 w-20 h-20 rounded-full border border-dashed border-[var(--pink-border)]"></div>
+                        <div>
+                            <div class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                                02
+                            </div>
+                            <h4 class="mt-4 font-editorial text-lg font-semibold text-[var(--text)] leading-snug">
+                                Excess Facial or Body Hair
+                            </h4>
+                            <p class="mt-2 text-sm text-[var(--muted)] leading-relaxed">
+                                Coarser, darker hair growth on the upper lip, chin, chest, or lower abdomen (hirsutism) linked to elevated androgen activity.
+                            </p>
+                        </div>
+                    </article>
+                                    <article class="card-siklus p-6 flex flex-col justify-between relative overflow-hidden">
+                        <div aria-hidden="true" class="absolute -right-5 -top-5 w-20 h-20 rounded-full border border-dashed border-[var(--pink-border)]"></div>
+                        <div>
+                            <div class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                                03
+                            </div>
+                            <h4 class="mt-4 font-editorial text-lg font-semibold text-[var(--text)] leading-snug">
+                                Persistent Hormonal Acne
+                            </h4>
+                            <p class="mt-2 text-sm text-[var(--muted)] leading-relaxed">
+                                Stubborn breakouts concentrated along the jawline, chin, or pre-menstrual window that resist standard skincare.
+                            </p>
+                        </div>
+                    </article>
+                                    <article class="card-siklus p-6 flex flex-col justify-between relative overflow-hidden">
+                        <div aria-hidden="true" class="absolute -right-5 -top-5 w-20 h-20 rounded-full border border-dashed border-[var(--pink-border)]"></div>
+                        <div>
+                            <div class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                                04
+                            </div>
+                            <h4 class="mt-4 font-editorial text-lg font-semibold text-[var(--text)] leading-snug">
+                                Unexplained Weight Gain or Resistance
+                            </h4>
+                            <p class="mt-2 text-sm text-[var(--muted)] leading-relaxed">
+                                Gradual weight gain or difficulty losing weight despite steady habits, frequently connected to insulin sensitivity.
+                            </p>
+                        </div>
+                    </article>
+                                    <article class="card-siklus p-6 flex flex-col justify-between relative overflow-hidden">
+                        <div aria-hidden="true" class="absolute -right-5 -top-5 w-20 h-20 rounded-full border border-dashed border-[var(--pink-border)]"></div>
+                        <div>
+                            <div class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                                05
+                            </div>
+                            <h4 class="mt-4 font-editorial text-lg font-semibold text-[var(--text)] leading-snug">
+                                Darkened Skin in Body Folds
+                            </h4>
+                            <p class="mt-2 text-sm text-[var(--muted)] leading-relaxed">
+                                Velvety, darker patches along skin creases such as the back of the neck, underarms, or groin (acanthosis nigricans).
+                            </p>
+                        </div>
+                    </article>
+                                    <article class="card-siklus p-6 flex flex-col justify-between relative overflow-hidden">
+                        <div aria-hidden="true" class="absolute -right-5 -top-5 w-20 h-20 rounded-full border border-dashed border-[var(--pink-border)]"></div>
+                        <div>
+                            <div class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                                06
+                            </div>
+                            <h4 class="mt-4 font-editorial text-lg font-semibold text-[var(--text)] leading-snug">
+                                Scalp Hair Thinning or Shedding
+                            </h4>
+                            <p class="mt-2 text-sm text-[var(--muted)] leading-relaxed">
+                                Noticeably increased hair fall when brushing or gradual thinning near the crown influenced by hormonal balance.
+                            </p>
+                        </div>
+                    </article>
+                                    <article class="card-siklus p-6 flex flex-col justify-between relative overflow-hidden">
+                        <div aria-hidden="true" class="absolute -right-5 -top-5 w-20 h-20 rounded-full border border-dashed border-[var(--pink-border)]"></div>
+                        <div>
+                            <div class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                                07
+                            </div>
+                            <h4 class="mt-4 font-editorial text-lg font-semibold text-[var(--text)] leading-snug">
+                                Difficulty Conceiving
+                            </h4>
+                            <p class="mt-2 text-sm text-[var(--muted)] leading-relaxed">
+                                Because egg release happens irregularly or unpredictably, planning pregnancy may benefit from supportive medical guidance.
+                            </p>
+                        </div>
+                    </article>
+                            </div>
+        </div>
+
+        
+        <div class="relative rounded-[2rem] p-6 sm:p-9 lg:p-10 bg-[var(--surface-subtle)] border border-[var(--pink-border)] overflow-hidden" data-reveal>
+            <div aria-hidden="true" class="orbit-ring absolute -right-12 -bottom-12 w-56 h-56 opacity-60"></div>
+
+            <div class="relative z-10 space-y-6">
+                <div class="max-w-3xl space-y-2.5">
+                    <span class="inline-block px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--pink-border)] font-mono text-xs font-medium text-[var(--pink-deep)]">
+                        Clinical Diagnostic Standard
+                    </span>
+                    <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text)]">
+                        Understanding the Rotterdam Criteria
+                    </h3>
+                    <p class="text-sm sm:text-base text-[var(--muted)] leading-relaxed">
+                        In clinical medicine, PCOS is NEVER diagnosed from a self-questionnaire alone. Physicians evaluate the Rotterdam Criteria—confirming at least 2 of the following 3 features after ruling out other endocrine conditions:
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                            <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[var(--pink-deep)] text-white font-editorial text-sm font-semibold">
+                                I
+                            </span>
+                            <h4 class="mt-3 font-semibold text-base text-[var(--text)]">
+                                Ovulatory / Cycle Dysfunction
+                            </h4>
+                            <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">
+                                Infrequent menstruation (oligomenorrhea) or absence of regular ovulation (anovulation).
+                            </p>
+                        </div>
+                                            <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[var(--pink-deep)] text-white font-editorial text-sm font-semibold">
+                                II
+                            </span>
+                            <h4 class="mt-3 font-semibold text-base text-[var(--text)]">
+                                Clinical or Lab Hyperandrogenism
+                            </h4>
+                            <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">
+                                Physical signs (excess hair growth, hormonal acne) and/or elevated androgen levels on blood tests.
+                            </p>
+                        </div>
+                                            <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[var(--pink-deep)] text-white font-editorial text-sm font-semibold">
+                                III
+                            </span>
+                            <h4 class="mt-3 font-semibold text-base text-[var(--text)]">
+                                Polycystic Ovarian Morphology on Ultrasound
+                            </h4>
+                            <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">
+                                Ultrasound examination by a physician showing numerous small peripheral follicles or increased ovarian volume.
+                            </p>
+                        </div>
+                                    </div>
+
+                <p class="text-xs sm:text-sm font-medium text-[var(--pink-deep)] flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[var(--red)] shrink-0"></span>
+                    <span>Only a licensed physician can evaluate these criteria comprehensively and provide an official diagnosis.</span>
+                </p>
+            </div>
+        </div>
+
+        
+        <div class="space-y-6" data-reveal>
+            <div>
+                <h3 class="font-editorial text-2xl font-semibold text-[var(--text)]">
+                    Supportive Steps You Can Take
+                </h3>
+                <p class="mt-1 text-sm text-[var(--muted)]">
+                    Practical, grounded ways to care for your hormonal health:
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                                    <article class="card-siklus p-5 space-y-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[var(--pink-deep)]"></span>
+                            <span class="font-mono text-xs text-[var(--muted)]">01</span>
+                        </div>
+                        <h4 class="font-semibold text-base text-[var(--text)] leading-snug">
+                            Consult an OB-GYN or Endocrinologist
+                        </h4>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Partner with a gynecologist or reproductive endocrinologist for personalized evaluation and reassurance.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-5 space-y-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[var(--pink-deep)]"></span>
+                            <span class="font-mono text-xs text-[var(--muted)]">02</span>
+                        </div>
+                        <h4 class="font-semibold text-base text-[var(--text)] leading-snug">
+                            Complete Hormone &amp; Ultrasound Checks When Advised
+                        </h4>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Targeted blood panels, glucose/insulin checks, and pelvic ultrasound help your doctor understand the root picture.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-5 space-y-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[var(--pink-deep)]"></span>
+                            <span class="font-mono text-xs text-[var(--muted)]">03</span>
+                        </div>
+                        <h4 class="font-semibold text-base text-[var(--text)] leading-snug">
+                            Nourish with Balanced, Low-Refined-Sugar Meals
+                        </h4>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Prioritize fiber, vegetables, quality proteins, and slow-digesting carbs to steady blood sugar and insulin response.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-5 space-y-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[var(--pink-deep)]"></span>
+                            <span class="font-mono text-xs text-[var(--muted)]">04</span>
+                        </div>
+                        <h4 class="font-semibold text-base text-[var(--text)] leading-snug">
+                            Move Regularly in Ways You Enjoy
+                        </h4>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Brisk walks, cycling, swimming, or light strength sessions (~150 minutes weekly) naturally improve insulin sensitivity.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-5 space-y-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[var(--pink-deep)]"></span>
+                            <span class="font-mono text-xs text-[var(--muted)]">05</span>
+                        </div>
+                        <h4 class="font-semibold text-base text-[var(--text)] leading-snug">
+                            Protect Restorative Sleep
+                        </h4>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Aiming for 7–8 steady hours of sleep calms cortisol rhythms and supports metabolic recovery.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-5 space-y-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[var(--pink-deep)]"></span>
+                            <span class="font-mono text-xs text-[var(--muted)]">06</span>
+                        </div>
+                        <h4 class="font-semibold text-base text-[var(--text)] leading-snug">
+                            Practice Gentle Stress Regulation
+                        </h4>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Slow breathing, journaling, and mindful pauses matter—chronic stress directly influences reproductive hormone signaling.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-5 space-y-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[var(--pink-deep)]"></span>
+                            <span class="font-mono text-xs text-[var(--muted)]">07</span>
+                        </div>
+                        <h4 class="font-semibold text-base text-[var(--text)] leading-snug">
+                            Avoid Unprescribed Medications or Supplements
+                        </h4>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Never self-medicate with hormone regulators or high-dose supplements without a doctor’s supervision.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-5 space-y-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[var(--pink-deep)]"></span>
+                            <span class="font-mono text-xs text-[var(--muted)]">08</span>
+                        </div>
+                        <h4 class="font-semibold text-base text-[var(--text)] leading-snug">
+                            Keep a Simple Menstrual Cycle Log
+                        </h4>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Record start/end dates and recurring symptoms on paper or your phone to give your doctor clear clinical context.
+                        </p>
+                    </article>
+                            </div>
+        </div>
+    </div>
+</section>
+
+    <div aria-hidden="true" class="relative w-full py-4 sm:py-6 overflow-hidden select-none pointer-events-none">
+    <svg class="w-full h-12 sm:h-16 text-[var(--pink-deep)]" viewBox="0 0 1440 84" fill="none" preserveAspectRatio="none">
+        <path
+            d="M0 68 C 360 8, 1080 8, 1440 68"
+            stroke="currentColor"
+            stroke-opacity="0.22"
+            stroke-width="1.5"
+            stroke-dasharray="6 6"
+        />
+        <path
+            d="M120 74 C 480 22, 960 22, 1320 74"
+            stroke="currentColor"
+            stroke-opacity="0.12"
+            stroke-width="1.2"
+        />
+    </svg>
+    <div class="absolute inset-0 flex items-center justify-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--pink-border)] shadow-2xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-soft)]"></span>
+            <span class="w-2 h-2 rounded-full bg-[var(--pink-deep)]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-soft)]"></span>
+        </span>
+    </div>
+</div>
+
+    <section id="periksa" aria-labelledby="screen-heading" class="relative py-14 sm:py-20">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        
+        <div class="text-center max-w-2xl mx-auto space-y-3" data-reveal>
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[var(--pink-soft)]/75 border border-[var(--pink-border)] font-mono text-xs text-[var(--pink-deep)]">
+                Self-Guided Early Screening
+            </span>
+            <h2 id="screen-heading" class="font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text)]">
+                Check Your Symptom Pattern
+            </h2>
+            <p class="text-sm sm:text-base text-[var(--muted)] leading-relaxed">
+                Answer these brief questions based on what you observe in daily life—no blood work or ultrasound needed. Every variable comes directly from the trained research model.
+            </p>
+        </div>
+
+                    
+            <div
+                x-data="ovaraScreening(JSON.parse('{\u0022steps\u0022:[{\u0022index\u0022:1,\u0022id\u0022:\u0022body_metrics\u0022,\u0022type\u0022:\u0022body\u0022,\u0022group\u0022:\u0022body\u0022,\u0022group_label\u0022:\u0022Your Body\u0022,\u0022question\u0022:\u0022What are your current weight and height?\u0022,\u0022help\u0022:\u0022Your BMI is calculated automatically from your weight (kg) and height (cm).\u0022,\u0022computes_bmi\u0022:true,\u0022weight_label\u0022:\u0022Body weight (kg)\u0022,\u0022weight_placeholder\u0022:\u0022e.g. 58\u0022,\u0022height_label\u0022:\u0022Height (cm)\u0022,\u0022height_placeholder\u0022:\u0022e.g. 158\u0022,\u0022bmi_preview_label\u0022:\u0022Auto-calculated Body Mass Index (BMI)\u0022},{\u0022index\u0022:2,\u0022id\u0022:\u0022Diagnosis_age\u0022,\u0022type\u0022:\u0022categorical\u0022,\u0022group\u0022:\u0022body\u0022,\u0022group_label\u0022:\u0022Your Body\u0022,\u0022question\u0022:\u0022Which age group do you currently belong to?\u0022,\u0022help\u0022:\u0022Select the life stage category that best describes you right now.\u0022,\u0022options\u0022:[{\u0022value\u0022:\u0022Youth\u0022,\u0022label\u0022:\u0022Youth\u0022,\u0022hint\u0022:\u0022Adolescent \\\/ youth stage\u0022,\u0022order\u0022:0},{\u0022value\u0022:\u0022Young adult\u0022,\u0022label\u0022:\u0022Young adult\u0022,\u0022hint\u0022:\u0022Young adult stage\u0022,\u0022order\u0022:1},{\u0022value\u0022:\u0022Adult\u0022,\u0022label\u0022:\u0022Adult\u0022,\u0022hint\u0022:\u0022Adult stage\u0022,\u0022order\u0022:2}]},{\u0022index\u0022:3,\u0022id\u0022:\u0022Period_type\u0022,\u0022type\u0022:\u0022categorical\u0022,\u0022group\u0022:\u0022cycle\u0022,\u0022group_label\u0022:\u0022Menstrual Cycle\u0022,\u0022question\u0022:\u0022How regular is your menstrual cycle usually?\u0022,\u0022help\u0022:\u0022Irregular cycles include widely shifting intervals, skipped months, or periods arriving very infrequently.\u0022,\u0022options\u0022:[{\u0022value\u0022:\u0022Regular\u0022,\u0022label\u0022:\u0022Regular\u0022,\u0022hint\u0022:\u0022Arrives consistently each month with predictable spacing\u0022,\u0022order\u0022:0},{\u0022value\u0022:\u0022Irregular\u0022,\u0022label\u0022:\u0022Irregular\u0022,\u0022hint\u0022:\u0022Cycle length varies widely, arrives late, or skips months\u0022,\u0022order\u0022:1}]},{\u0022index\u0022:4,\u0022id\u0022:\u0022Gain_weight\u0022,\u0022type\u0022:\u0022categorical\u0022,\u0022group\u0022:\u0022physical\u0022,\u0022group_label\u0022:\u0022Physical Signs\u0022,\u0022question\u0022:\u0022Have you experienced unexplained weight gain or found it very hard to lose weight?\u0022,\u0022help\u0022:\u0022Choose \\u0022Maybe\\u0022 if you notice a gradual upward trend despite steady eating habits.\u0022,\u0022options\u0022:[{\u0022value\u0022:\u0022No\u0022,\u0022label\u0022:\u0022No\u0022,\u0022hint\u0022:null,\u0022order\u0022:0},{\u0022value\u0022:\u0022May be\u0022,\u0022label\u0022:\u0022Maybe\u0022,\u0022hint\u0022:null,\u0022order\u0022:1},{\u0022value\u0022:\u0022Yes\u0022,\u0022label\u0022:\u0022Yes\u0022,\u0022hint\u0022:null,\u0022order\u0022:2}]},{\u0022index\u0022:5,\u0022id\u0022:\u0022Excess_facial_hair\u0022,\u0022type\u0022:\u0022categorical\u0022,\u0022group\u0022:\u0022physical\u0022,\u0022group_label\u0022:\u0022Physical Signs\u0022,\u0022question\u0022:\u0022Do you notice coarse or dark hair growth on your face (such as upper lip or chin)?\u0022,\u0022help\u0022:\u0022Fine, soft peach fuzz is normal; look for thicker, darker strands.\u0022,\u0022options\u0022:[{\u0022value\u0022:\u0022No\u0022,\u0022label\u0022:\u0022No\u0022,\u0022hint\u0022:null,\u0022order\u0022:0},{\u0022value\u0022:\u0022Yes\u0022,\u0022label\u0022:\u0022Yes\u0022,\u0022hint\u0022:null,\u0022order\u0022:1}]},{\u0022index\u0022:6,\u0022id\u0022:\u0022Excess_body_hair\u0022,\u0022type\u0022:\u0022categorical\u0022,\u0022group\u0022:\u0022physical\u0022,\u0022group_label\u0022:\u0022Physical Signs\u0022,\u0022question\u0022:\u0022Do you notice excess coarse hair growth on your body (chest, lower abdomen, or back)?\u0022,\u0022help\u0022:\u0022Thicker hair growth in areas typically less common for women.\u0022,\u0022options\u0022:[{\u0022value\u0022:\u0022No\u0022,\u0022label\u0022:\u0022No\u0022,\u0022hint\u0022:null,\u0022order\u0022:0},{\u0022value\u0022:\u0022Yes\u0022,\u0022label\u0022:\u0022Yes\u0022,\u0022hint\u0022:null,\u0022order\u0022:1}]},{\u0022index\u0022:7,\u0022id\u0022:\u0022Dark_area\u0022,\u0022type\u0022:\u0022categorical\u0022,\u0022group\u0022:\u0022physical\u0022,\u0022group_label\u0022:\u0022Physical Signs\u0022,\u0022question\u0022:\u0022Have you noticed darkened, velvety skin in body folds (such as neck creases or underarms)?\u0022,\u0022help\u0022:\u0022Often looks like a deeper brownish shade along creases that does not wash off.\u0022,\u0022options\u0022:[{\u0022value\u0022:\u0022No\u0022,\u0022label\u0022:\u0022No\u0022,\u0022hint\u0022:null,\u0022order\u0022:0},{\u0022value\u0022:\u0022Yes\u0022,\u0022label\u0022:\u0022Yes\u0022,\u0022hint\u0022:null,\u0022order\u0022:1}]},{\u0022index\u0022:8,\u0022id\u0022:\u0022Pimple_face\u0022,\u0022type\u0022:\u0022categorical\u0022,\u0022group\u0022:\u0022physical\u0022,\u0022group_label\u0022:\u0022Physical Signs\u0022,\u0022question\u0022:\u0022Do you frequently experience facial pimples or breakouts?\u0022,\u0022help\u0022:\u0022Recurring breakouts rather than an occasional single blemish.\u0022,\u0022options\u0022:[{\u0022value\u0022:\u0022No\u0022,\u0022label\u0022:\u0022No\u0022,\u0022hint\u0022:null,\u0022order\u0022:0},{\u0022value\u0022:\u0022Yes\u0022,\u0022label\u0022:\u0022Yes\u0022,\u0022hint\u0022:null,\u0022order\u0022:1}]},{\u0022index\u0022:9,\u0022id\u0022:\u0022Hormonal_acne_face\u0022,\u0022type\u0022:\u0022categorical\u0022,\u0022group\u0022:\u0022physical\u0022,\u0022group_label\u0022:\u0022Physical Signs\u0022,\u0022question\u0022:\u0022Do breakouts flare up around your period or cluster along your chin and jawline?\u0022,\u0022help\u0022:\u0022Lower-face breakouts tied to monthly cycle shifts often reflect hormonal fluctuations.\u0022,\u0022options\u0022:[{\u0022value\u0022:\u0022No\u0022,\u0022label\u0022:\u0022No\u0022,\u0022hint\u0022:null,\u0022order\u0022:0},{\u0022value\u0022:\u0022Yes\u0022,\u0022label\u0022:\u0022Yes\u0022,\u0022hint\u0022:null,\u0022order\u0022:1}]},{\u0022index\u0022:10,\u0022id\u0022:\u0022Losing_hair\u0022,\u0022type\u0022:\u0022categorical\u0022,\u0022group\u0022:\u0022physical\u0022,\u0022group_label\u0022:\u0022Physical Signs\u0022,\u0022question\u0022:\u0022Have you experienced noticeable scalp hair shedding or thinning?\u0022,\u0022help\u0022:\u0022Such as heavier shedding when washing\\\/brushing or gradual widening of your hair part.\u0022,\u0022options\u0022:[{\u0022value\u0022:\u0022No\u0022,\u0022label\u0022:\u0022No\u0022,\u0022hint\u0022:null,\u0022order\u0022:0},{\u0022value\u0022:\u0022Yes\u0022,\u0022label\u0022:\u0022Yes\u0022,\u0022hint\u0022:null,\u0022order\u0022:1}]},{\u0022index\u0022:11,\u0022id\u0022:\u0022Slow_activity\u0022,\u0022type\u0022:\u0022categorical\u0022,\u0022group\u0022:\u0022lifestyle\u0022,\u0022group_label\u0022:\u0022Daily Habits\u0022,\u0022question\u0022:\u0022Are you generally sedentary or less physically active in your routine?\u0022,\u0022help\u0022:\u0022Choose \\u0022Yes\\u0022 if most days involve prolonged sitting without regular exercise, or \\u0022Maybe\\u0022 if occasional.\u0022,\u0022options\u0022:[{\u0022value\u0022:\u0022No\u0022,\u0022label\u0022:\u0022No\u0022,\u0022hint\u0022:null,\u0022order\u0022:0},{\u0022value\u0022:\u0022May be\u0022,\u0022label\u0022:\u0022Maybe\u0022,\u0022hint\u0022:null,\u0022order\u0022:1},{\u0022value\u0022:\u0022Yes\u0022,\u0022label\u0022:\u0022Yes\u0022,\u0022hint\u0022:null,\u0022order\u0022:2}]},{\u0022index\u0022:12,\u0022id\u0022:\u0022Insomnia\u0022,\u0022type\u0022:\u0022categorical\u0022,\u0022group\u0022:\u0022lifestyle\u0022,\u0022group_label\u0022:\u0022Daily Habits\u0022,\u0022question\u0022:\u0022Do you frequently have trouble falling asleep or sleeping soundly at night?\u0022,\u0022help\u0022:\u0022Including difficulty drifting off, waking repeatedly, or waking up unrefreshed.\u0022,\u0022options\u0022:[{\u0022value\u0022:\u0022No\u0022,\u0022label\u0022:\u0022No\u0022,\u0022hint\u0022:null,\u0022order\u0022:0},{\u0022value\u0022:\u0022Yes\u0022,\u0022label\u0022:\u0022Yes\u0022,\u0022hint\u0022:null,\u0022order\u0022:1}]}],\u0022predictUrl\u0022:\u0022\\\/predict\u0022,\u0022csrfToken\u0022:null,\u0022validation\u0022:{\u0022weight_required\u0022:\u0022Please enter your body weight first.\u0022,\u0022weight_numeric\u0022:\u0022Weight must be a valid number.\u0022,\u0022weight_range\u0022:\u0022Weight must be between 25 and 200 kg.\u0022,\u0022height_required\u0022:\u0022Please enter your height first.\u0022,\u0022height_numeric\u0022:\u0022Height must be a valid number.\u0022,\u0022height_range\u0022:\u0022Height must be between 120 and 220 cm (1.20\\u20132.20 m).\u0022,\u0022field_required\u0022:\u0022Please choose one option before continuing.\u0022,\u0022field_invalid\u0022:\u0022Selected value is not recognized by the model.\u0022},\u0022bmiCategories\u0022:{\u0022underweight\u0022:\u0022Underweight range\u0022,\u0022normal\u0022:\u0022Healthy normal range\u0022,\u0022overweight\u0022:\u0022Overweight range\u0022,\u0022obese\u0022:\u0022Obese range\u0022},\u0022bmiWaitingText\u0022:\u0022Enter weight (25\\u2013200 kg) \\u0026 height (120\\u2013220 cm)\u0022,\u0022offlineMessage\u0022:\u0022The prediction service is currently unavailable. Please make sure the ML service is running and try again shortly.\u0022,\u0022askAiPrompt\u0022:\u0022What does my screening zone mean?\u0022}'))"
+                @keydown.window="handleKeydown($event)"
+                class="space-y-8"
+                data-reveal
+            >
+                
+                <div x-show="!result" class="card-siklus p-6 sm:p-9 lg:p-10 relative overflow-hidden">
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[var(--pink-border)]">
+                        <span
+                            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] font-mono text-xs font-medium text-[var(--pink-deep)]"
+                            x-text="currentStep?.group_label"
+                        ></span>
+
+                        <span class="font-mono text-xs text-[var(--muted)]">
+                            <span x-text="currentIndex + 1"></span> / <span x-text="totalSteps"></span>
+                        </span>
+                    </div>
+
+                    
+                    <div
+                        class="py-5 flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap"
+                        role="progressbar"
+                        :aria-valuenow="currentIndex + 1"
+                        aria-valuemin="1"
+                        :aria-valuemax="totalSteps"
+                        aria-label="Screening step progress"
+                    >
+                        <template x-for="(step, idx) in steps" :key="step.id">
+                            <button
+                                type="button"
+                                @click="jumpToStep(idx)"
+                                :aria-label="step.group_label + ' ' + (idx + 1)"
+                                :class="{
+                                    'is-active': idx === currentIndex,
+                                    'is-done': idx !== currentIndex && isStepComplete(idx)
+                                }"
+                                class="pearl-node cursor-pointer"
+                            ></button>
+                        </template>
+                    </div>
+
+                    
+                    <div class="mt-2 min-h-[240px] flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <h3
+                                class="font-editorial text-2xl sm:text-[1.75rem] font-semibold text-[var(--text)] leading-snug"
+                                x-text="currentStep?.question"
+                            ></h3>
+                            <p
+                                x-show="currentStep?.help"
+                                class="text-sm text-[var(--muted)] leading-relaxed"
+                                x-text="currentStep?.help"
+                            ></p>
+                        </div>
+
+                        
+                        <div x-show="currentStep?.type === 'body'" class="mt-6 space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="input-weight-kg" class="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                                        Body weight (kg)
+                                    </label>
+                                    <div class="relative">
+                                        <input
+                                            id="input-weight-kg"
+                                            type="number"
+                                            inputmode="decimal"
+                                            min="25"
+                                            max="200"
+                                            step="0.1"
+                                            x-model="weightKg"
+                                            @input="stepError = ''"
+                                            placeholder="e.g. 58"
+                                            class="w-full px-4 py-3.5 pr-12 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)] text-[var(--text)] font-mono text-base focus:border-[var(--pink-deep)] focus:outline-none"
+                                        >
+                                        <span class="absolute right-4 top-1/2 -translate-y-1/2 font-mono text-xs text-[var(--muted)]">
+                                            kg
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="input-height-cm" class="block text-sm font-semibold text-[var(--text)] mb-1.5">
+                                        Height (cm)
+                                    </label>
+                                    <div class="relative">
+                                        <input
+                                            id="input-height-cm"
+                                            type="number"
+                                            inputmode="decimal"
+                                            min="120"
+                                            max="220"
+                                            step="0.5"
+                                            x-model="heightCm"
+                                            @input="stepError = ''"
+                                            placeholder="e.g. 158"
+                                            class="w-full px-4 py-3.5 pr-12 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)] text-[var(--text)] font-mono text-base focus:border-[var(--pink-deep)] focus:outline-none"
+                                        >
+                                        <span class="absolute right-4 top-1/2 -translate-y-1/2 font-mono text-xs text-[var(--muted)]">
+                                            cm
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            
+                            <div class="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)] flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <p class="font-mono text-xs text-[var(--muted)]">Auto-calculated Body Mass Index (BMI)</p>
+                                    <p class="text-xs font-medium text-[var(--pink-deep)] mt-0.5" x-text="bmiCategoryLabel"></p>
+                                </div>
+                                <div class="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text)]">
+                                    <span x-text="computedBmi !== null ? computedBmi.toFixed(1) : '—'"></span>
+                                    <span x-show="computedBmi !== null" class="text-xs font-mono font-normal text-[var(--muted)]">kg/m²</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        
+                        <div
+                            x-show="currentStep?.type === 'categorical'"
+                            class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5"
+                            :class="(currentStep?.options?.length === 3) ? 'sm:grid-cols-3' : 'sm:grid-cols-2'"
+                        >
+                            <template x-for="(opt, oIdx) in (currentStep?.options || [])" :key="opt.value">
+                                <button
+                                    type="button"
+                                    @click="chooseOption(currentStep.id, opt.value)"
+                                    :aria-pressed="(answers[currentStep?.id] === opt.value).toString()"
+                                    :class="answers[currentStep?.id] === opt.value
+                                        ? 'bg-[var(--pink-deep)] text-white border-[var(--pink-deep)] shadow-md scale-[1.01]'
+                                        : 'bg-[var(--surface-subtle)] text-[var(--text)] border-[var(--pink-border)] hover:border-[var(--pink-deep)]'"
+                                    class="group text-left p-4 sm:p-5 rounded-2xl border-2 transition-all duration-200 cursor-pointer flex flex-col justify-between gap-2"
+                                >
+                                    <div class="flex items-center justify-between gap-2 w-full">
+                                        <span class="font-semibold text-base sm:text-lg" x-text="opt.label"></span>
+                                        <span
+                                            :class="answers[currentStep?.id] === opt.value ? 'bg-white/20 text-white' : 'bg-[var(--surface)] text-[var(--muted)]'"
+                                            class="w-6 h-6 rounded-full inline-flex items-center justify-center font-mono text-xs"
+                                            x-text="oIdx + 1"
+                                        ></span>
+                                    </div>
+                                    <p
+                                        x-show="opt.hint"
+                                        :class="answers[currentStep?.id] === opt.value ? 'text-white/90' : 'text-[var(--muted)]'"
+                                        class="text-xs leading-relaxed"
+                                        x-text="opt.hint"
+                                    ></p>
+                                </button>
+                            </template>
+                        </div>
+
+                        
+                        <div aria-live="polite" class="mt-4 min-h-[1.5rem]">
+                            <p x-cloak x-show="stepError" class="text-sm font-medium text-[var(--red)] flex items-center gap-1.5">
+                                <span aria-hidden="true">●</span>
+                                <span x-text="stepError"></span>
+                            </p>
+                            <p x-cloak x-show="serverError" class="text-sm font-medium text-[var(--red)] flex items-center gap-1.5">
+                                <span aria-hidden="true">●</span>
+                                <span x-text="serverError"></span>
+                            </p>
+                        </div>
+
+                        
+                        <div class="mt-6 pt-5 border-t border-[var(--pink-border)] flex flex-wrap items-center justify-between gap-3">
+                            <button
+                                type="button"
+                                @click="prevStep()"
+                                :disabled="currentIndex === 0 || submitting"
+                                :class="currentIndex === 0 ? 'opacity-40 cursor-not-allowed' : 'btn-secondary-siklus cursor-pointer'"
+                                class="px-5 py-2.5 rounded-full text-sm font-medium border border-[var(--pink-border)]"
+                            >
+                                ← Back
+                            </button>
+
+                            <p class="hidden sm:block font-mono text-[11px] text-[var(--muted)]">
+                                Tip: use number keys or arrow keys &amp; Enter to navigate smoothly.
+                            </p>
+
+                            <template x-if="currentIndex < totalSteps - 1">
+                                <button
+                                    type="button"
+                                    @click="nextStep()"
+                                    class="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--pink-deep)] text-white hover:opacity-95 transition-opacity cursor-pointer"
+                                >
+                                    Continue →
+                                </button>
+                            </template>
+
+                            <template x-if="currentIndex === totalSteps - 1">
+                                <button
+                                    type="button"
+                                    @click="submitForm()"
+                                    :disabled="submitting"
+                                    class="px-6 py-3 rounded-full text-sm font-semibold btn-primary-cta cursor-pointer disabled:opacity-60"
+                                >
+                                    <span x-show="!submitting">View Screening Result</span>
+                                    <span x-cloak x-show="submitting">Calculating estimate...</span>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div
+                    x-cloak
+                    x-show="result"
+                    x-transition.opacity.duration.350ms
+                    id="hasil-skrining"
+                    aria-live="polite"
+                    class="card-siklus p-6 sm:p-10 lg:p-12 space-y-8"
+                >
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                        
+                        <div class="md:col-span-5 flex flex-col items-center text-center">
+                            <div class="relative w-52 h-52 flex items-center justify-center">
+                                <svg class="w-full h-full -rotate-90" viewBox="0 0 180 180" aria-hidden="true">
+                                    
+                                                                                                                    <circle cx="172" cy="90" r="2.6" fill="var(--pink-soft)"/>
+                                                                                                                    <circle cx="161.01" cy="131" r="2.6" fill="var(--pink-soft)"/>
+                                                                                                                    <circle cx="131" cy="161.01" r="2.6" fill="var(--pink-soft)"/>
+                                                                                                                    <circle cx="90" cy="172" r="2.6" fill="var(--pink-soft)"/>
+                                                                                                                    <circle cx="49" cy="161.01" r="2.6" fill="var(--pink-soft)"/>
+                                                                                                                    <circle cx="18.99" cy="131" r="2.6" fill="var(--pink-soft)"/>
+                                                                                                                    <circle cx="8" cy="90" r="2.6" fill="var(--pink-soft)"/>
+                                                                                                                    <circle cx="18.99" cy="49" r="2.6" fill="var(--pink-soft)"/>
+                                                                                                                    <circle cx="49" cy="18.99" r="2.6" fill="var(--pink-soft)"/>
+                                                                                                                    <circle cx="90" cy="8" r="2.6" fill="var(--pink-soft)"/>
+                                                                                                                    <circle cx="131" cy="18.99" r="2.6" fill="var(--pink-soft)"/>
+                                                                                                                    <circle cx="161.01" cy="49" r="2.6" fill="var(--pink-soft)"/>
+                                    
+                                    
+                                    <circle
+                                        cx="90"
+                                        cy="90"
+                                        r="66"
+                                        fill="none"
+                                        stroke="var(--pink-soft)"
+                                        stroke-width="10"
+                                    />
+
+                                    
+                                    <circle
+                                        cx="90"
+                                        cy="90"
+                                        r="66"
+                                        fill="none"
+                                        :stroke="result?.zone === 'high' ? 'var(--red)' : (result?.zone === 'uncertain' ? 'var(--zone-uncertain)' : 'var(--zone-low)')"
+                                        stroke-width="10"
+                                        stroke-linecap="round"
+                                        stroke-dasharray="414.69"
+                                        :stroke-dashoffset="(414.69 * (1 - (result?.probability || 0))).toFixed(2)"
+                                        class="transition-all duration-700 ease-out"
+                                    />
+                                </svg>
+
+                                <div class="absolute inset-0 flex flex-col items-center justify-center px-4">
+                                    <span class="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
+                                        Model Probability Estimate
+                                    </span>
+                                    <span class="font-editorial text-4xl font-semibold text-[var(--text)] mt-0.5">
+                                        <span x-text="result ? result.percentage.toFixed(1) + '%' : ''"></span>
+                                    </span>
+                                    <span
+                                        :class="{
+                                            'bg-[var(--zone-low-bg)] text-[var(--zone-low)]': result?.zone === 'low',
+                                            'bg-[var(--zone-uncertain-bg)] text-[var(--zone-uncertain)]': result?.zone === 'uncertain',
+                                            'bg-[var(--pink-soft)] text-[var(--red)]': result?.zone === 'high'
+                                        }"
+                                        class="mt-2 px-3 py-0.5 rounded-full font-mono text-[11px] font-semibold"
+                                        x-text="result?.zone_badge"
+                                    ></span>
+                                </div>
+                            </div>
+
+                            <p class="mt-2 font-mono text-[11px] text-[var(--muted)]">
+                                Shown only on your screen—never stored anywhere.
+                            </p>
+                        </div>
+
+                        
+                        <div class="md:col-span-7 space-y-4">
+                            <span class="font-mono text-xs uppercase tracking-wider text-[var(--pink-deep)]">
+                                Early Screening Summary
+                            </span>
+                            <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text)]" x-text="result?.zone_title"></h3>
+                            <p class="text-sm sm:text-base text-[var(--muted)] leading-relaxed" x-text="result?.zone_summary"></p>
+
+                            <ul class="space-y-2.5 pt-1">
+                                <template x-for="(tip, tIdx) in (result?.zone_steps || [])" :key="tIdx">
+                                    <li class="flex items-start gap-2.5 text-sm text-[var(--text)]">
+                                        <span class="mt-1.5 w-2 h-2 rounded-full bg-[var(--pink-deep)] shrink-0"></span>
+                                        <span x-text="tip"></span>
+                                    </li>
+                                </template>
+                            </ul>
+
+                            
+                            <div class="pt-3 flex flex-wrap items-center gap-3">
+                                <button
+                                    type="button"
+                                    @click="askAiAboutResult()"
+                                    class="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold bg-[var(--pink-deep)] text-white hover:opacity-95 transition-opacity cursor-pointer"
+                                >
+                                    <span>Ask AI about this result</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    @click="resetScreening()"
+                                    class="px-5 py-3 rounded-full text-sm font-medium btn-secondary-siklus cursor-pointer"
+                                >
+                                    Retake Screening
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div class="p-4 sm:p-5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                        <p class="font-semibold text-xs uppercase tracking-wider text-[var(--pink-deep)]">
+                            Important Medical Notice
+                        </p>
+                        <p class="mt-1 text-xs sm:text-sm text-[var(--muted)] leading-relaxed" x-text="result?.disclaimer || 'This output comes from a symptom-based early screening model and is NOT a medical diagnosis. Only a qualified physician can diagnose PCOS through clinical history, hormone testing, and ultrasound.'"></p>
+                    </div>
+                </div>
+            </div>
+            </div>
+</section>
+
+    <div aria-hidden="true" class="relative w-full py-4 sm:py-6 overflow-hidden select-none pointer-events-none">
+    <svg class="w-full h-12 sm:h-16 text-[var(--pink-deep)]" viewBox="0 0 1440 84" fill="none" preserveAspectRatio="none">
+        <path
+            d="M0 16 C 380 76, 1060 76, 1440 16"
+            stroke="currentColor"
+            stroke-opacity="0.22"
+            stroke-width="1.5"
+            stroke-dasharray="6 6"
+        />
+        <path
+            d="M120 10 C 480 62, 960 62, 1320 10"
+            stroke="currentColor"
+            stroke-opacity="0.12"
+            stroke-width="1.2"
+        />
+    </svg>
+    <div class="absolute inset-0 flex items-center justify-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--pink-border)] shadow-2xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-soft)]"></span>
+            <span class="w-2 h-2 rounded-full bg-[var(--pink-deep)]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-soft)]"></span>
+        </span>
+    </div>
+</div>
+
+    <section aria-labelledby="closing-heading" class="relative py-16 sm:py-22">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8" data-reveal>
+        <div class="relative rounded-[2.25rem] p-8 sm:p-12 lg:p-14 bg-[var(--surface)] border border-[var(--pink-border)] shadow-[var(--shadow-siklus)] overflow-hidden">
+            
+            <div aria-hidden="true" class="orbit-ring absolute -top-20 -right-16 w-72 h-72 opacity-50"></div>
+            <div aria-hidden="true" class="orbit-ring-solid absolute -bottom-24 -left-16 w-64 h-64 opacity-45"></div>
+
+            <div class="relative z-10 space-y-8">
+                <span id="closing-heading" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[var(--pink-soft)]/80 font-mono text-xs font-medium text-[var(--pink-deep)]">
+                    A Note on Gentle Living
+                </span>
+
+                <blockquote class="font-editorial text-2xl sm:text-3xl lg:text-[2.1rem] leading-[1.35] text-[var(--text)]">
+                    “Your body is not working against you—it is speaking through its quiet rhythms. Restful nights, nourishing meals, unhurried movement, and the courage to visit a doctor are lasting acts of kindness toward your future self.”
+                </blockquote>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+                                            <div class="p-5 rounded-2xl bg-[var(--surface-subtle)]/80 border border-[var(--pink-border)]">
+                            <h3 class="font-editorial text-lg font-semibold text-[var(--pink-deep)]">
+                                Rest &amp; Restore
+                            </h3>
+                            <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">
+                                Give yourself consistent sleep windows so stress and metabolic hormones can recalibrate overnight.
+                            </p>
+                        </div>
+                                            <div class="p-5 rounded-2xl bg-[var(--surface-subtle)]/80 border border-[var(--pink-border)]">
+                            <h3 class="font-editorial text-lg font-semibold text-[var(--pink-deep)]">
+                                Nourish &amp; Move
+                            </h3>
+                            <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">
+                                Ease back on sugary drinks, savor whole foods, and move steadily without punishing routines.
+                            </p>
+                        </div>
+                                            <div class="p-5 rounded-2xl bg-[var(--surface-subtle)]/80 border border-[var(--pink-border)]">
+                            <h3 class="font-editorial text-lg font-semibold text-[var(--pink-deep)]">
+                                Breathe &amp; Check Early
+                            </h3>
+                            <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">
+                                Care for your peace of mind, and never hesitate to see a doctor when your cycle shifts.
+                            </p>
+                        </div>
+                                    </div>
+
+                <div class="pt-4 border-t border-[var(--pink-border)]">
+                    <p class="text-sm sm:text-base font-medium text-[var(--text)] leading-relaxed">
+                        Whatever your screening indicates today, you are never walking this path alone. Listening to your body early is a brave, caring first step—one small habit at a time, your wellbeing is always worth tending to.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <section id="tentang-saya" aria-labelledby="about-heading" class="relative py-14 sm:py-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8" data-reveal>
+        <div class="card-siklus p-6 sm:p-10 lg:p-12">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-center">
+                
+                <div class="md:col-span-4 flex justify-center">
+                    <div class="relative w-48 sm:w-56 aspect-[4/5] rounded-[1.75rem] overflow-hidden border-2 border-[var(--pink-border)] shadow-md">
+                        <img
+                            src="/images/sri.jpg"
+                            alt="Profile portrait of Sri Astutik N.A"
+                            loading="lazy"
+                            width="360"
+                            height="440"
+                            class="w-full h-full object-cover"
+                        >
+                    </div>
+                </div>
+
+                
+                <div class="md:col-span-8 space-y-4">
+                    <div class="space-y-1">
+                        <span class="font-mono text-xs uppercase tracking-wider text-[var(--pink-deep)]">
+                            Researcher &amp; Developer
+                        </span>
+                        <h2 id="about-heading" class="font-editorial text-3xl sm:text-4xl font-semibold text-[var(--text)]">
+                            Sri Astutik N.A
+                        </h2>
+                        <p class="text-sm font-medium text-[var(--pink-deep)]">
+                            Mahasiswa S1 Teknik Informatika · Unversitas Nurul Jadid
+                        </p>
+                    </div>
+
+                    <p class="text-sm sm:text-base text-[var(--muted)] leading-relaxed">
+                        This project grew out of a desire to bridge machine learning research and compassionate women’s reproductive health education—making early awareness approachable without waiting for laboratory test results.
+                    </p>
+                    <p class="text-sm sm:text-base text-[var(--muted)] leading-relaxed">
+                        Through careful selection of everyday self-observable symptoms and a unified risk-zoned ensemble model, Ovara is designed to help women listen to their body’s signals earlier before visiting a physician. Additional research notes: [ISI DI SINI].
+                    </p>
+
+                    <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                        <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
+                            Research Focus
+                        </p>
+                        <p class="mt-0.5 text-sm font-medium text-[var(--text)]">
+                            Applied Machine Learning for Non-Invasive Early PCOS Screening
+                        </p>
+                    </div>
+
+                    
+                    <div class="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div class="p-3 rounded-xl border border-[var(--pink-border)] bg-[var(--surface)]">
+                            <span class="block font-mono text-[10px] uppercase text-[var(--muted)]">Email</span>
+                            <span class="mt-0.5 block font-medium text-[var(--text)] break-words">alamiastutik@gmail.com</span>
+                        </div>
+                        <div class="p-3 rounded-xl border border-[var(--pink-border)] bg-[var(--surface)]">
+                            <span class="block font-mono text-[10px] uppercase text-[var(--muted)]">LinkedIn</span>
+                            <span class="mt-0.5 block font-medium text-[var(--text)] break-words">Sri_Astutik</span>
+                        </div>
+                        <div class="p-3 rounded-xl border border-[var(--pink-border)] bg-[var(--surface)]">
+                            <span class="block font-mono text-[10px] uppercase text-[var(--muted)]">GitHub / Google Scholar</span>
+                            <span class="mt-0.5 block font-medium text-[var(--text)] break-words">Sri_Astutik</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+        </main>
+
+        <footer class="relative mt-16 border-t border-[var(--pink-border)] bg-[var(--surface)]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            
+            <div class="md:col-span-7 space-y-3">
+                <div class="inline-flex items-center gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-[var(--pink-deep)]"></span>
+                    <span class="font-editorial text-xl font-semibold text-[var(--text)]">
+                        Ovara
+                    </span>
+                </div>
+                <p class="text-sm text-[var(--muted)] max-w-xl leading-relaxed">
+                    An early self-screening tool, not a medical diagnosis. Always consult a qualified physician.
+                </p>
+                <p class="text-xs font-mono text-[var(--muted)]/90">
+                    Privacy first: your questionnaire answers and screening results are never saved in any database or server log.
+                </p>
+            </div>
+
+            
+            <div class="md:col-span-5 flex flex-col sm:flex-row md:justify-end gap-4 sm:items-center">
+                <a
+                    href="/en/metodologi/"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium btn-secondary-siklus"
+                >
+                    <span>Methodology</span>
+                </a>
+                <a
+                    href="/downloads/Prediksi_PCOS_Final.ipynb"
+                    download="Prediksi_PCOS_Final.ipynb"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium btn-secondary-siklus"
+                >
+                    <svg class="w-4 h-4 text-[var(--pink-deep)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 19h16"/>
+                    </svg>
+                    <span>Download Notebook</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-[var(--pink-border)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--muted)]">
+            <p>© 2026 Sri Astutik N.A. Machine Learning Research Project.</p>
+            <a href="#beranda" class="inline-flex items-center gap-1.5 font-medium text-[var(--pink-deep)] hover:underline">
+                <span>Back to top</span>
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</footer>
+    </div>
+
+    <div
+    id="tanya-ai"
+    x-data="ovaraChat(JSON.parse('{\u0022historyUrl\u0022:\u0022\\\/api\\\/chat\\\/history\u0022,\u0022sendUrl\u0022:\u0022\\\/api\\\/chat\u0022,\u0022clearUrl\u0022:\u0022\\\/api\\\/chat\u0022,\u0022csrfToken\u0022:null,\u0022fallbackError\u0022:\u0022Sorry, the AI assistant is currently busy or unreachable. Please try again in a moment.\u0022}'))"
+    class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end"
+>
+    
+    <div
+        x-cloak
+        x-show="open"
+        x-transition:enter="transition ease-out duration-250"
+        x-transition:enter-start="opacity-0 translate-y-4 scale-95"
+        x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+        x-transition:leave="transition ease-in duration-180"
+        x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+        x-transition:leave-end="opacity-0 translate-y-4 scale-95"
+        class="mb-3 w-[calc(100vw-2rem)] sm:w-[390px] max-h-[78vh] flex flex-col rounded-[1.75rem] bg-[var(--surface)] border border-[var(--pink-border)] shadow-2xl overflow-hidden"
+        role="dialog"
+        aria-label="Ovara Educational Assistant"
+    >
+        
+        <div class="p-4 bg-[var(--surface-subtle)] border-b border-[var(--pink-border)] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                
+                <div class="w-10 h-10 rounded-full bg-[var(--pink-deep)] text-white flex items-center justify-center shadow-xs shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8" stroke-dasharray="3 2"/>
+                        <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-editorial text-base font-semibold text-[var(--text)] leading-tight">
+                        Ovara Educational Assistant
+                    </h3>
+                    <p class="font-mono text-[10px] text-[var(--pink-deep)]">
+                        Powered by Gemini AI
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <button
+                    type="button"
+                    x-show="messages.length > 0"
+                    @click="clearConversation()"
+                    title="Clear chat"
+                    aria-label="Clear chat"
+                    class="p-2 rounded-full text-[var(--muted)] hover:text-[var(--red)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
+                >
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/>
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    @click="open = false"
+                    aria-label="Close"
+                    class="p-2 rounded-full text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
+                >
+                    ✕
+                </button>
+            </div>
+        </div>
+
+        
+        <div
+            x-cloak
+            x-show="resultContext"
+            class="px-4 py-2 bg-[var(--pink-soft)]/60 border-b border-[var(--pink-border)] flex items-center justify-between gap-2 text-[11px]"
+        >
+            <span class="font-medium text-[var(--text)] truncate">
+                <span x-text="'Active result context: __ZONE__ (__PCT__%) — personal answers excluded'.replace('__ZONE__', resultContext?.zoneTitle || '').replace('__PCT__', resultContext?.percentage ?? '')"></span>
+            </span>
+            <button
+                type="button"
+                @click="detachContext()"
+                class="font-mono text-[10px] underline text-[var(--pink-deep)] shrink-0 cursor-pointer"
+            >
+                Detach result context
+            </button>
+        </div>
+
+        
+        <div x-ref="scrollBox" class="flex-1 overflow-y-auto p-4 space-y-3 max-h-[340px]" aria-live="polite">
+            
+            <div class="flex items-start gap-2.5">
+                <div class="p-3.5 rounded-2xl rounded-tl-sm bg-[var(--surface-subtle)] border border-[var(--pink-border)] text-xs sm:text-sm text-[var(--text)] leading-relaxed">
+                    Hello! I am the Ovara educational assistant. Feel free to ask about PCOS signs, how doctors evaluate PCOS, balanced nutrition, or what your screening zone means.
+                </div>
+            </div>
+
+            
+            <div x-show="messages.length === 0" class="pt-1 space-y-1.5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
+                    Quick prompts:
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                                            <button
+                            type="button"
+                            @click="sendQuickPrompt('What are the most common signs of PCOS?')"
+                            class="text-left text-xs px-3 py-1.5 rounded-2xl bg-[var(--pink-soft)]/55 hover:bg-[var(--pink-soft)] text-[var(--text)] border border-[var(--pink-border)] transition-colors cursor-pointer"
+                        >
+                            What are the most common signs of PCOS?
+                        </button>
+                                            <button
+                            type="button"
+                            @click="sendQuickPrompt('What kind of diet and exercise support PCOS best?')"
+                            class="text-left text-xs px-3 py-1.5 rounded-2xl bg-[var(--pink-soft)]/55 hover:bg-[var(--pink-soft)] text-[var(--text)] border border-[var(--pink-border)] transition-colors cursor-pointer"
+                        >
+                            What kind of diet and exercise support PCOS best?
+                        </button>
+                                            <button
+                            type="button"
+                            @click="sendQuickPrompt('How do doctors use the Rotterdam criteria?')"
+                            class="text-left text-xs px-3 py-1.5 rounded-2xl bg-[var(--pink-soft)]/55 hover:bg-[var(--pink-soft)] text-[var(--text)] border border-[var(--pink-border)] transition-colors cursor-pointer"
+                        >
+                            How do doctors use the Rotterdam criteria?
+                        </button>
+                                            <button
+                            type="button"
+                            @click="sendQuickPrompt('What does my screening zone mean?')"
+                            class="text-left text-xs px-3 py-1.5 rounded-2xl bg-[var(--pink-soft)]/55 hover:bg-[var(--pink-soft)] text-[var(--text)] border border-[var(--pink-border)] transition-colors cursor-pointer"
+                        >
+                            What does my screening zone mean?
+                        </button>
+                                    </div>
+            </div>
+
+            
+            <template x-for="(msg, mIdx) in messages" :key="mIdx">
+                <div :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
+                    <div
+                        :class="msg.role === 'user'
+                            ? 'bg-[var(--pink-deep)] text-white rounded-2xl rounded-br-sm'
+                            : 'bg-[var(--surface-subtle)] text-[var(--text)] border border-[var(--pink-border)] rounded-2xl rounded-tl-sm'"
+                        class="max-w-[85%] px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-line"
+                        x-text="msg.text"
+                    ></div>
+                </div>
+            </template>
+
+            
+            <div x-cloak x-show="loading" class="flex justify-start">
+                <div class="px-4 py-2.5 rounded-2xl rounded-tl-sm bg-[var(--surface-subtle)] border border-[var(--pink-border)] inline-flex items-center gap-2">
+                    <span class="flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-deep)] animate-bounce"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-deep)] animate-bounce [animation-delay:120ms]"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-deep)] animate-bounce [animation-delay:240ms]"></span>
+                    </span>
+                    <span class="font-mono text-[11px] text-[var(--muted)]">Thoughtfully composing a reply...</span>
+                </div>
+            </div>
+
+            
+            <div x-cloak x-show="error" class="p-3 rounded-xl bg-[var(--pink-soft)]/60 border border-[var(--red)] text-xs text-[var(--text)]" x-text="error"></div>
+        </div>
+
+        
+        <form @submit.prevent="sendMessage()" class="p-3 bg-[var(--surface)] border-t border-[var(--pink-border)] space-y-2">
+            <div class="flex items-center gap-2">
+                <label for="ovara-chat-input" class="sr-only">Ask a question about PCOS...</label>
+                <input
+                    id="ovara-chat-input"
+                    x-ref="chatInput"
+                    type="text"
+                    maxlength="800"
+                    x-model="input"
+                    :disabled="loading"
+                    placeholder="Ask a question about PCOS..."
+                    class="flex-1 px-3.5 py-2.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] text-xs sm:text-sm text-[var(--text)] focus:border-[var(--pink-deep)] focus:outline-none"
+                >
+                <button
+                    type="submit"
+                    :disabled="loading || !input.trim()"
+                    class="px-4 py-2.5 rounded-full bg-[var(--pink-deep)] text-white text-xs sm:text-sm font-semibold disabled:opacity-45 cursor-pointer"
+                >
+                    Send
+                </button>
+            </div>
+            <p class="text-[10px] text-[var(--muted)] leading-snug px-1">
+                For educational awareness only—not a medical diagnosis or prescription. For sudden severe pain or heavy bleeding, seek emergency care immediately.
+            </p>
+        </form>
+    </div>
+
+    
+    <button
+        type="button"
+        @click="toggleChat()"
+        :aria-expanded="open.toString()"
+        class="group inline-flex items-center gap-2.5 pl-3.5 pr-4 py-3 rounded-full bg-[var(--pink-deep)] text-white shadow-lg hover:scale-105 transition-transform cursor-pointer"
+    >
+        <span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+            </svg>
+        </span>
+        <span class="font-semibold text-sm">Ask AI</span>
+    </button>
+</div>
+</body>
+</html>

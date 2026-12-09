@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="">
+    <meta name="description" content="Platform edukasi dan skrining mandiri awal Polycystic Ovary Syndrome (PCOS) tanpa hasil laboratorium, didukung riset machine learning oleh Sri Astutik N.A.">
+
+    <title>Metodologi Penelitian — Ovara</title>
+
+    
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('ovara_theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (saved === 'dark' || (!saved && prefersDark)) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,wght@0,9..144,50..100,400..700;1,9..144,50..100,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="preload" as="style" href="/build/assets/app-1OpTUPqD.css" /><link rel="modulepreload" as="script" href="/build/assets/app-DZkLaot5.js" /><link rel="stylesheet" href="/build/assets/app-1OpTUPqD.css" /><script type="module" src="/build/assets/app-DZkLaot5.js"></script></head>
+<body class="antialiased selection:bg-[var(--pink-soft)] selection:text-[var(--text)]">
+    
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-[var(--pink-deep)] focus:text-white focus:font-medium">
+        Langsung ke konten utama
+    </a>
+
+    
+    <canvas id="molecules-canvas" aria-hidden="true" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    
+    <div id="cursor-halo" aria-hidden="true" class="cursor-halo"></div>
+
+    <div class="relative z-10 flex flex-col min-h-screen">
+        <header
+    x-data="ovaraHeader()"
+    :class="scrolled ? 'bg-[var(--surface-glass)] backdrop-blur-xl border-b border-[var(--pink-border)] shadow-sm' : 'bg-transparent border-b border-transparent'"
+    class="sticky top-0 z-40 transition-all duration-300"
+>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        
+        <a href="/" class="group inline-flex items-center gap-2.5 focus:outline-none">
+            <span class="relative flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] border border-[var(--pink-border)] transition-transform duration-300 group-hover:rotate-12">
+                <svg class="w-5 h-5 text-[var(--pink-deep)]" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <ellipse cx="14" cy="14" rx="10.5" ry="7.8" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2.2"/>
+                    <circle cx="7.5" cy="10.5" r="2.1" fill="currentColor"/>
+                    <circle cx="13.5" cy="7.2" r="1.8" fill="currentColor" opacity="0.85"/>
+                    <circle cx="19.8" cy="9.8" r="2.2" fill="currentColor"/>
+                    <circle cx="21.2" cy="16.2" r="1.7" fill="currentColor" opacity="0.75"/>
+                    <circle cx="14" cy="14" r="2.6" fill="var(--red)"/>
+                </svg>
+            </span>
+            <span class="font-editorial text-xl font-semibold tracking-tight text-[var(--text)]">
+                Ovara
+            </span>
+        </a>
+
+        
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-medium">
+            <a href="/#beranda" class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors">
+                Beranda
+            </a>
+            <a href="/#kenali-pcos" class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors">
+                Kenali PCOS
+            </a>
+            <a href="/#periksa" class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors">
+                Periksa
+            </a>
+            <button
+                type="button"
+                @click="$dispatch('ovara:open-chat')"
+                class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+            >
+                Tanya AI
+            </button>
+            <a href="/#tentang-saya" class="px-3 py-1.5 rounded-full text-[var(--muted)] hover:text-[var(--pink-deep)] hover:bg-[var(--surface-subtle)] transition-colors">
+                Tentang Saya
+            </a>
+            <a
+                href="/metodologi/"
+                class="px-3 py-1.5 rounded-full transition-colors bg-[var(--pink-soft)] text-[var(--pink-deep)] font-semibold"
+            >
+                Metodologi
+            </a>
+        </nav>
+
+        
+        <div class="flex items-center gap-2">
+            
+            <div
+                role="group"
+                aria-label="Ganti bahasa situs"
+                class="inline-flex items-center p-0.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] font-mono text-xs"
+            >
+                <a
+                    href="/locale/id"
+                    onclick="try{sessionStorage.setItem('ovara_scroll_y',String(window.scrollY))}catch(e){}"
+                    class="px-2.5 py-1 rounded-full transition-all cursor-pointer bg-[var(--pink-deep)] text-white font-semibold shadow-xs"
+                    aria-current="true"
+                >
+                    ID
+                </a>
+                <a
+                    href="/locale/en"
+                    onclick="try{sessionStorage.setItem('ovara_scroll_y',String(window.scrollY))}catch(e){}"
+                    class="px-2.5 py-1 rounded-full transition-all cursor-pointer text-[var(--muted)] hover:text-[var(--text)]"
+                    aria-current="false"
+                >
+                    EN
+                </a>
+            </div>
+
+            
+            <button
+                type="button"
+                @click="toggleTheme()"
+                :aria-label="isDark ? 'Mode terang' : 'Mode gelap'"
+                class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-[var(--surface-subtle)] border border-[var(--pink-border)] text-[var(--pink-deep)] hover:scale-105 transition-transform cursor-pointer"
+            >
+                
+                <svg x-cloak x-show="isDark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+                </svg>
+                
+                <svg x-show="!isDark" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z"/>
+                </svg>
+            </button>
+
+            
+            <button
+                type="button"
+                @click="mobileOpen = !mobileOpen"
+                :aria-expanded="mobileOpen.toString()"
+                :aria-label="mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
+                class="md:hidden w-9 h-9 rounded-full inline-flex items-center justify-center bg-[var(--surface-subtle)] border border-[var(--pink-border)] text-[var(--text)]"
+            >
+                <svg x-show="!mobileOpen" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h11"/>
+                </svg>
+                <svg x-cloak x-show="mobileOpen" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    
+    <div
+        x-cloak
+        x-show="mobileOpen"
+        x-transition.opacity.duration.200ms
+        class="md:hidden bg-[var(--surface)] border-b border-[var(--pink-border)] px-4 pt-2 pb-5 shadow-lg"
+    >
+        <nav aria-label="Mobile" class="flex flex-col gap-1 text-sm font-medium">
+            <a @click="mobileOpen = false" href="/#beranda" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]">Beranda</a>
+            <a @click="mobileOpen = false" href="/#kenali-pcos" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]">Kenali PCOS</a>
+            <a @click="mobileOpen = false" href="/#periksa" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]">Periksa</a>
+            <button
+                type="button"
+                @click="mobileOpen = false; $dispatch('ovara:open-chat')"
+                class="text-left px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]"
+            >
+                Tanya AI
+            </button>
+            <a @click="mobileOpen = false" href="/#tentang-saya" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)]">Tentang Saya</a>
+            <a @click="mobileOpen = false" href="/metodologi/" class="px-3.5 py-2.5 rounded-xl hover:bg-[var(--surface-subtle)] text-[var(--pink-deep)] font-semibold">Metodologi</a>
+        </nav>
+    </div>
+</header>
+
+        <main id="main-content" class="flex-1">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
+        
+        <section class="space-y-6" data-reveal>
+            <a href="/" class="inline-flex items-center gap-2 text-sm font-medium text-[var(--pink-deep)] hover:underline">
+                <span>← Kembali ke Beranda</span>
+            </a>
+
+            <div class="space-y-4 max-w-3xl">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-[var(--pink-soft)]/75 border border-[var(--pink-border)] font-mono text-xs text-[var(--pink-deep)]">
+                    Transparansi Ilmiah &amp; Alur Model
+                </span>
+                <h1 class="font-editorial text-3xl sm:text-5xl font-semibold leading-tight text-[var(--text)]">
+                    Metodologi Machine Learning di Balik Ovara
+                </h1>
+                <p class="text-base sm:text-lg text-[var(--muted)] leading-relaxed">
+                    Halaman ini mendokumentasikan bagaimana data diproses, bagaimana 7 algoritma diadu secara adil menggunakan validasi silang berulang, hingga dipilih satu model final berzona risiko untuk skrining awal non-lab.
+                </p>
+            </div>
+
+            
+            <div class="p-6 rounded-3xl bg-[var(--surface-subtle)] border border-[var(--pink-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p class="text-sm text-[var(--muted)] max-w-xl">
+                    Seluruh eksperimen, grafik evaluasi, dan ekspor model tersedia lengkap di dalam notebook Google Colab.
+                </p>
+                <a
+                    href="/downloads/Prediksi_PCOS_Final.ipynb"
+                    download="Prediksi_PCOS_Final.ipynb"
+                    class="inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full text-sm font-semibold btn-primary-cta shrink-0"
+                >
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 19h16"/>
+                    </svg>
+                    <span>Unduh Notebook Penelitian (.ipynb)</span>
+                </a>
+            </div>
+        </section>
+
+        <div aria-hidden="true" class="relative w-full py-4 sm:py-6 overflow-hidden select-none pointer-events-none">
+    <svg class="w-full h-12 sm:h-16 text-[var(--pink-deep)]" viewBox="0 0 1440 84" fill="none" preserveAspectRatio="none">
+        <path
+            d="M0 16 C 380 76, 1060 76, 1440 16"
+            stroke="currentColor"
+            stroke-opacity="0.22"
+            stroke-width="1.5"
+            stroke-dasharray="6 6"
+        />
+        <path
+            d="M120 10 C 480 62, 960 62, 1320 10"
+            stroke="currentColor"
+            stroke-opacity="0.12"
+            stroke-width="1.2"
+        />
+    </svg>
+    <div class="absolute inset-0 flex items-center justify-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--pink-border)] shadow-2xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-soft)]"></span>
+            <span class="w-2 h-2 rounded-full bg-[var(--pink-deep)]"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-soft)]"></span>
+        </span>
+    </div>
+</div>
+
+        
+        <section class="space-y-6" data-reveal>
+            <div>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text)]">
+                    Enam Tahap Alur Penelitian
+                </h2>
+                <p class="mt-1 text-sm text-[var(--muted)]">
+                    Dirancang untuk mencegah kebocoran data (data leakage) dan menghilangkan hasil ganda yang saling bertentangan.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                    <article class="card-siklus p-6 space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                            01
+                        </span>
+                        <h3 class="font-editorial text-lg font-semibold text-[var(--text)]">
+                            Dataset &amp; Ruang Lingkup Variabel
+                        </h3>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Menggunakan dataset survei klinis-gejala PCOS (Kaggle: mdabdulkaium/pcos-dataset). Variabel hasil laboratorium dan USG dipisahkan hanya sebagai pembanding batas atas di notebook dan tidak digunakan pada form pengguna.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-6 space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                            02
+                        </span>
+                        <h3 class="font-editorial text-lg font-semibold text-[var(--text)]">
+                            Pembersihan Data (Before–After)
+                        </h3>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Penghapusan baris duplikat sebelum dan sesudah standarisasi kapitalisasi teks, perbaikan nilai noise kategori dengan modus, serta koreksi anomali tinggi badan (&lt; 1,0 m) diikuti perhitungan ulang BMI yang akurat.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-6 space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                            03
+                        </span>
+                        <h3 class="font-editorial text-lg font-semibold text-[var(--text)]">
+                            Pembagian Data &amp; Seleksi Fitur Objektif
+                        </h3>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Pembagian data latih-uji berstrata (80:20 sebagai skenario utama, 70:30 sebagai uji kestabilan) dilakukan SEBELUM seleksi fitur. Lima kandidat himpunan fitur non-lab diuji di data latih dengan Mutual Information &amp; Repeated Stratified CV (maksimal 12 fitur).
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-6 space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                            04
+                        </span>
+                        <h3 class="font-editorial text-lg font-semibold text-[var(--text)]">
+                            Perbandingan 7 Algoritma + Hyperparameter Tuning
+                        </h3>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Tujuh algoritma—Logistic Regression, SVM (RBF), Random Forest, Extra Trees, XGBoost, LightGBM, dan CatBoost—dituning memakai RandomizedSearchCV (5-fold) pada data latih lalu dievaluasi dengan Repeated Stratified CV (5×3).
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-6 space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                            05
+                        </span>
+                        <h3 class="font-editorial text-lg font-semibold text-[var(--text)]">
+                            Satu Model Ensemble Final &amp; Tiga Zona Risiko
+                        </h3>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Untuk mengatasi masalah versi lama (dua model berjalan terpisah dan memberi jawaban berbeda), tiga model terbaik digabung lewat Soft Voting &amp; Stacking. Ambang zona risiko (rendah, perlu pemeriksaan, tinggi) dikalibrasi dari probabilitas out-of-fold data latih.
+                        </p>
+                    </article>
+                                    <article class="card-siklus p-6 space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[var(--pink-soft)] text-[var(--pink-deep)] font-mono text-xs font-semibold">
+                            06
+                        </span>
+                        <h3 class="font-editorial text-lg font-semibold text-[var(--text)]">
+                            Evaluasi Data Uji &amp; Interpretasi Fitur
+                        </h3>
+                        <p class="text-sm text-[var(--muted)] leading-relaxed">
+                            Data uji hanya digunakan satu kali di akhir untuk mengukur ROC-AUC, Akurasi, Precision, Recall, F1, kurva kalibrasi Brier, serta Permutation Importance.
+                        </p>
+                    </article>
+                            </div>
+        </section>
+
+        
+        <section class="space-y-6" data-reveal>
+            <div>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text)]">
+                    Metrik Performa Model Aktif
+                </h2>
+                <p class="mt-1 text-sm text-[var(--muted)]">
+                    Seluruh angka di bawah ini dibaca langsung secara dinamis dari endpoint /schema milik layanan model.
+                </p>
+            </div>
+
+                            
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="card-siklus p-5">
+                        <p class="font-mono text-[11px] uppercase text-[var(--muted)]">Model Final Terpilih</p>
+                        <p class="mt-1.5 font-editorial text-lg font-semibold text-[var(--pink-deep)]">Stacking (Top-3 + LogReg)</p>
+                    </div>
+                    <div class="card-siklus p-5">
+                        <p class="font-mono text-[11px] uppercase text-[var(--muted)]">Himpunan Fitur Terpilih</p>
+                        <p class="mt-1.5 font-mono text-base font-semibold text-[var(--text)]">E_MI_Top12</p>
+                    </div>
+                    <div class="card-siklus p-5">
+                        <p class="font-mono text-[11px] uppercase text-[var(--muted)]">Ukuran Data Bersih</p>
+                        <p class="mt-1.5 font-editorial text-xl font-semibold text-[var(--text)]">
+                            675
+                            <span class="text-xs font-sans font-normal text-[var(--muted)]">baris responden</span>
+                        </p>
+                    </div>
+                    <div class="card-siklus p-5">
+                        <p class="font-mono text-[11px] uppercase text-[var(--muted)]">Ambang Zona Risiko (OOF)</p>
+                                                    <div class="mt-1.5 space-y-1 font-mono text-xs">
+                                <p class="text-[var(--zone-low)]">Rendah ≤ 0.42</p>
+                                <p class="text-[var(--zone-uncertain)]">Perlu periksa 0.42 – 0.78</p>
+                                <p class="text-[var(--red)]">Tinggi ≥ 0.78</p>
+                            </div>
+                                            </div>
+                </div>
+
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="card-siklus p-6 space-y-4">
+                        <h3 class="font-editorial text-xl font-semibold text-[var(--text)]">
+                            Evaluasi Data Uji (Split 80:20)
+                        </h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">Akurasi</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                        90.44%
+                                    </p>
+                                </div>
+                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">Presisi (Precision)</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                        92.52%
+                                    </p>
+                                </div>
+                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">Sensitivitas (Recall)</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                        95.19%
+                                    </p>
+                                </div>
+                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">Skor F1</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                        93.84%
+                                    </p>
+                                </div>
+                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">ROC-AUC</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                        96.57%
+                                    </p>
+                                </div>
+                                                    </div>
+                    </div>
+
+                    <div class="card-siklus p-6 space-y-4">
+                        <h3 class="font-editorial text-xl font-semibold text-[var(--text)]">
+                            Validasi Silang Berulang (Repeated CV 5×3)
+                        </h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                                                                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">ROC-AUC (Rata-rata)</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                                                                    94.10%
+                                                                            </p>
+                                </div>
+                                                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">Simpangan Baku AUC (±)</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                                                                    ±0.0215
+                                                                            </p>
+                                </div>
+                                                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">Akurasi CV</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                                                                    88.58%
+                                                                            </p>
+                                </div>
+                                                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">Recall CV</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                                                                    94.49%
+                                                                            </p>
+                                </div>
+                                                                                            <div class="p-3.5 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                                    <p class="font-mono text-[11px] text-[var(--muted)]">Skor F1 CV</p>
+                                    <p class="mt-1 font-editorial text-2xl font-semibold text-[var(--text)]">
+                                                                                    92.66%
+                                                                            </p>
+                                </div>
+                                                    </div>
+                    </div>
+                </div>
+
+                
+                <div class="card-siklus p-6 sm:p-8 space-y-4 overflow-hidden">
+                    <div>
+                        <h3 class="font-editorial text-2xl font-semibold text-[var(--text)]">
+                            Daftar Fitur yang Dipakai Model (12 Variabel)
+                        </h3>
+                        <p class="mt-1 text-sm text-[var(--muted)]">
+                            Urutan fitur di bawah ini sama persis dengan urutan kolom saat inferensi model dan semuanya dapat dijawab mandiri tanpa tes laboratorium.
+                        </p>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-[var(--pink-border)] font-mono text-xs text-[var(--muted)]">
+                                    <th class="py-3 pr-4">Urutan</th>
+                                    <th class="py-3 px-4">Nama Variabel</th>
+                                    <th class="py-3 px-4">Pertanyaan pada Form</th>
+                                    <th class="py-3 pl-4">Tipe &amp; Nilai Asli</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[var(--pink-border)]">
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            01
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Period_type
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Bagaimana keteraturan siklus haid Anda biasanya?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            Regular · Irregular
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            02
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            BMI
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Berapa berat dan tinggi badan Anda saat ini?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            Numerik (dihitung otomatis dari berat &amp; tinggi badan)
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            03
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Diagnosis_age
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Termasuk kelompok usia mana Anda saat ini?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            Youth · Young adult · Adult
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            04
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Excess_facial_hair
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Apakah tumbuh rambut yang tampak tebal/kasar di area wajah (seperti atas bibir atau dagu)?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            05
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Excess_body_hair
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Apakah tumbuh rambut tebal berlebih di area tubuh (seperti dada, perut bawah, atau punggung)?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            06
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Gain_weight
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Apakah berat badan Anda naik tanpa sebab jelas atau terasa sangat sulit turun?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · May be · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            07
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Dark_area
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Apakah ada area kulit yang tampak menggelap di lipatan (seperti belakang leher atau ketiak)?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            08
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Hormonal_acne_face
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Apakah jerawat kerap muncul menjelang haid atau memusat di area dagu dan garis rahang?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            09
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Insomnia
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Apakah Anda sering mengalami sulit tidur di malam hari atau tidur terasa tidak nyenyak?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            10
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Losing_hair
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Apakah rambut kepala Anda sering rontok berlebih atau tampak menipis?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            11
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Slow_activity
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Apakah dalam keseharian Anda cenderung kurang aktif bergerak atau jarang berolahraga?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · May be · Yes
+                                                                                    </td>
+                                    </tr>
+                                                                    <tr>
+                                        <td class="py-3 pr-4 font-mono text-xs text-[var(--pink-deep)]">
+                                            12
+                                        </td>
+                                        <td class="py-3 px-4 font-mono text-xs font-semibold text-[var(--text)]">
+                                            Pimple_face
+                                        </td>
+                                        <td class="py-3 px-4 text-[var(--text)]">
+                                            Apakah Anda sering mengalami jerawat di wajah?
+                                        </td>
+                                        <td class="py-3 pl-4 font-mono text-xs text-[var(--muted)]">
+                                                                                            No · Yes
+                                                                                    </td>
+                                    </tr>
+                                                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                    </section>
+
+        
+        <section class="space-y-5" data-reveal>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-[var(--text)]">
+                Tujuh Algoritma yang Dibandingkan
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                        <h3 class="font-mono text-sm font-semibold text-[var(--pink-deep)]">Logistic Regression</h3>
+                        <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">Baseline linear dengan regularisasi; stabil dan tahan overfitting pada fitur biner/ordinal berukuran sedang.</p>
+                    </div>
+                                    <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                        <h3 class="font-mono text-sm font-semibold text-[var(--pink-deep)]">SVM (RBF)</h3>
+                        <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">Menangkap batas keputusan non-linear halus pada ruang fitur terstandarisasi.</p>
+                    </div>
+                                    <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                        <h3 class="font-mono text-sm font-semibold text-[var(--pink-deep)]">Random Forest</h3>
+                        <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">Ensemble pohon keputusan berbasis bagging yang tangguh terhadap variasi data.</p>
+                    </div>
+                                    <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                        <h3 class="font-mono text-sm font-semibold text-[var(--pink-deep)]">Extra Trees</h3>
+                        <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">Pemisahan acak ekstra untuk menurunkan varians prediksi lebih jauh.</p>
+                    </div>
+                                    <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                        <h3 class="font-mono text-sm font-semibold text-[var(--pink-deep)]">XGBoost</h3>
+                        <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">Gradient boosting terregularisasi untuk interaksi fitur tabular.</p>
+                    </div>
+                                    <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                        <h3 class="font-mono text-sm font-semibold text-[var(--pink-deep)]">LightGBM</h3>
+                        <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">Boosting berbasis daun (leaf-wise) yang efisien dengan kontrol kompleksitas pohon.</p>
+                    </div>
+                                    <div class="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--pink-border)]">
+                        <h3 class="font-mono text-sm font-semibold text-[var(--pink-deep)]">CatBoost</h3>
+                        <p class="mt-1.5 text-sm text-[var(--muted)] leading-relaxed">Ordered boosting yang dirancang meminimalkan pergeseran target pada dataset kecil.</p>
+                    </div>
+                            </div>
+        </section>
+
+        
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8" data-reveal>
+            <div class="lg:col-span-7 card-siklus p-6 sm:p-8 space-y-4">
+                <h2 class="font-editorial text-2xl font-semibold text-[var(--text)]">
+                    Keterbatasan Penelitian &amp; Kehati-hatian Ilmiah
+                </h2>
+                <div class="space-y-4">
+                                            <div class="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                            <h3 class="font-semibold text-sm text-[var(--text)]">Ukuran Sampel Terbatas</h3>
+                            <p class="mt-1 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">Dataset bersih berukuran sekitar ±675–680 baris, sehingga selisih metrik kecil (1–2%) masih berada dalam rentang variasi sampel; oleh sebab itu evaluasi CV dan data uji harus dibaca berdampingan.</p>
+                        </div>
+                                            <div class="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                            <h3 class="font-semibold text-sm text-[var(--text)]">Satu Sumber Data Survei</h3>
+                            <p class="mt-1 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">Data berasal dari satu repositori publik luar negeri sehingga distribusi demografis, pola makan, dan pelaporan mandiri belum tentu mewakili populasi perempuan Indonesia.</p>
+                        </div>
+                                            <div class="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                            <h3 class="font-semibold text-sm text-[var(--text)]">Kebutuhan Validasi Data Klinis Lokal</h3>
+                            <p class="mt-1 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">Sebelum diterapkan pada layanan klinis nyata, model wajib divalidasi ulang bersama dokter menggunakan data rekam medis lokal yang terverifikasi Kriteria Rotterdam.</p>
+                        </div>
+                                            <div class="p-4 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--pink-border)]">
+                            <h3 class="font-semibold text-sm text-[var(--text)]">Skrining Awal Non-Lab Bukan Pengganti USG/Hormon</h3>
+                            <p class="mt-1 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">Ketiadaan variabel hormon darah dan USG membuat aplikasi mudah diakses siapa saja, namun konsekuensinya hasil hanya bersifat penapisan awal untuk mendorong konsultasi medis.</p>
+                        </div>
+                                    </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-6">
+                <div class="card-siklus p-6 sm:p-8 space-y-4">
+                    <h2 class="font-editorial text-2xl font-semibold text-[var(--text)]">
+                        Kebijakan Privasi &amp; Keamanan Data Singkat
+                    </h2>
+                    <ul class="space-y-3">
+                                                    <li class="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                                <span class="mt-1.5 w-2 h-2 rounded-full bg-[var(--pink-deep)] shrink-0"></span>
+                                <span>Tanpa Penyimpanan Data Kesehatan: Jawaban form pemeriksaan maupun angka hasil prediksi hanya diproses sesaat di memori untuk menampilkan hasil dan TIDAK pernah disimpan ke database maupun file log server.</span>
+                            </li>
+                                                    <li class="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                                <span class="mt-1.5 w-2 h-2 rounded-full bg-[var(--pink-deep)] shrink-0"></span>
+                                <span>Konteks Chatbot Aman: Bila Anda menekan &quot;Tanya AI tentang hasil ini&quot;, hanya label zona dan persentase estimasi yang diteruskan ke asisten AI—tanpa rincian jawaban gejala pribadi Anda.</span>
+                            </li>
+                                                    <li class="flex items-start gap-2.5 text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                                <span class="mt-1.5 w-2 h-2 rounded-full bg-[var(--pink-deep)] shrink-0"></span>
+                                <span>Kunci API Terlindungi di Server: Panggilan ke layanan ML dan Gemini API dilakukan sepenuhnya dari sisi server Laravel disertai pembatasan laju permintaan (rate limiting) dan perlindungan CSRF.</span>
+                            </li>
+                                            </ul>
+                </div>
+
+                                    <div class="card-siklus p-6 space-y-3">
+                        <h3 class="font-mono text-xs uppercase tracking-wider text-[var(--muted)]">
+                            Versi Pustaka Lingkungan Pelatihan
+                        </h3>
+                        <div class="flex flex-wrap gap-2">
+                                                            <span class="px-3 py-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] font-mono text-xs text-[var(--text)]">
+                                    scikit-learn==1.6.1
+                                </span>
+                                                            <span class="px-3 py-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] font-mono text-xs text-[var(--text)]">
+                                    xgboost==3.4.1
+                                </span>
+                                                            <span class="px-3 py-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] font-mono text-xs text-[var(--text)]">
+                                    catboost==1.2.10
+                                </span>
+                                                            <span class="px-3 py-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] font-mono text-xs text-[var(--text)]">
+                                    lightgbm==4.6.0
+                                </span>
+                                                            <span class="px-3 py-1 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] font-mono text-xs text-[var(--text)]">
+                                    pandas==2.2.3
+                                </span>
+                                                    </div>
+                    </div>
+                            </div>
+        </section>
+    </div>
+        </main>
+
+        <footer class="relative mt-16 border-t border-[var(--pink-border)] bg-[var(--surface)]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            
+            <div class="md:col-span-7 space-y-3">
+                <div class="inline-flex items-center gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-[var(--pink-deep)]"></span>
+                    <span class="font-editorial text-xl font-semibold text-[var(--text)]">
+                        Ovara
+                    </span>
+                </div>
+                <p class="text-sm text-[var(--muted)] max-w-xl leading-relaxed">
+                    Alat skrining awal mandiri, bukan diagnosis medis. Selalu konsultasikan keluhan Anda kepada dokter.
+                </p>
+                <p class="text-xs font-mono text-[var(--muted)]/90">
+                    Privasi terjaga: jawaban kuesioner dan hasil skrining tidak disimpan di database maupun log server.
+                </p>
+            </div>
+
+            
+            <div class="md:col-span-5 flex flex-col sm:flex-row md:justify-end gap-4 sm:items-center">
+                <a
+                    href="/metodologi/"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium btn-secondary-siklus"
+                >
+                    <span>Metodologi</span>
+                </a>
+                <a
+                    href="/downloads/Prediksi_PCOS_Final.ipynb"
+                    download="Prediksi_PCOS_Final.ipynb"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium btn-secondary-siklus"
+                >
+                    <svg class="w-4 h-4 text-[var(--pink-deep)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 19h16"/>
+                    </svg>
+                    <span>Unduh Notebook</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-[var(--pink-border)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--muted)]">
+            <p>© 2026 Sri Astutik N.A. Proyek penelitian Machine Learning.</p>
+            <a href="#beranda" class="inline-flex items-center gap-1.5 font-medium text-[var(--pink-deep)] hover:underline">
+                <span>Kembali ke atas</span>
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</footer>
+    </div>
+
+    <div
+    id="tanya-ai"
+    x-data="ovaraChat(JSON.parse('{\u0022historyUrl\u0022:\u0022\\\/api\\\/chat\\\/history\u0022,\u0022sendUrl\u0022:\u0022\\\/api\\\/chat\u0022,\u0022clearUrl\u0022:\u0022\\\/api\\\/chat\u0022,\u0022csrfToken\u0022:null,\u0022fallbackError\u0022:\u0022Maaf, asisten AI sedang sibuk atau tidak terjangkau saat ini. Silakan coba sesaat lagi.\u0022}'))"
+    class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end"
+>
+    
+    <div
+        x-cloak
+        x-show="open"
+        x-transition:enter="transition ease-out duration-250"
+        x-transition:enter-start="opacity-0 translate-y-4 scale-95"
+        x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+        x-transition:leave="transition ease-in duration-180"
+        x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+        x-transition:leave-end="opacity-0 translate-y-4 scale-95"
+        class="mb-3 w-[calc(100vw-2rem)] sm:w-[390px] max-h-[78vh] flex flex-col rounded-[1.75rem] bg-[var(--surface)] border border-[var(--pink-border)] shadow-2xl overflow-hidden"
+        role="dialog"
+        aria-label="Asisten Edukasi Ovara"
+    >
+        
+        <div class="p-4 bg-[var(--surface-subtle)] border-b border-[var(--pink-border)] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                
+                <div class="w-10 h-10 rounded-full bg-[var(--pink-deep)] text-white flex items-center justify-center shadow-xs shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <circle cx="12" cy="12" r="8" stroke-dasharray="3 2"/>
+                        <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-editorial text-base font-semibold text-[var(--text)] leading-tight">
+                        Asisten Edukasi Ovara
+                    </h3>
+                    <p class="font-mono text-[10px] text-[var(--pink-deep)]">
+                        Didukung Gemini AI
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <button
+                    type="button"
+                    x-show="messages.length > 0"
+                    @click="clearConversation()"
+                    title="Hapus percakapan"
+                    aria-label="Hapus percakapan"
+                    class="p-2 rounded-full text-[var(--muted)] hover:text-[var(--red)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
+                >
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/>
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    @click="open = false"
+                    aria-label="Close"
+                    class="p-2 rounded-full text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
+                >
+                    ✕
+                </button>
+            </div>
+        </div>
+
+        
+        <div
+            x-cloak
+            x-show="resultContext"
+            class="px-4 py-2 bg-[var(--pink-soft)]/60 border-b border-[var(--pink-border)] flex items-center justify-between gap-2 text-[11px]"
+        >
+            <span class="font-medium text-[var(--text)] truncate">
+                <span x-text="'Konteks hasil aktif: __ZONE__ (__PCT__%) — tanpa data jawaban pribadi'.replace('__ZONE__', resultContext?.zoneTitle || '').replace('__PCT__', resultContext?.percentage ?? '')"></span>
+            </span>
+            <button
+                type="button"
+                @click="detachContext()"
+                class="font-mono text-[10px] underline text-[var(--pink-deep)] shrink-0 cursor-pointer"
+            >
+                Lepas konteks hasil
+            </button>
+        </div>
+
+        
+        <div x-ref="scrollBox" class="flex-1 overflow-y-auto p-4 space-y-3 max-h-[340px]" aria-live="polite">
+            
+            <div class="flex items-start gap-2.5">
+                <div class="p-3.5 rounded-2xl rounded-tl-sm bg-[var(--surface-subtle)] border border-[var(--pink-border)] text-xs sm:text-sm text-[var(--text)] leading-relaxed">
+                    Halo! Saya asisten edukasi Ovara. Anda bisa bertanya seputar gejala PCOS, kriteria pemeriksaan dokter, pola makan, atau arti hasil skrining awal Anda.
+                </div>
+            </div>
+
+            
+            <div x-show="messages.length === 0" class="pt-1 space-y-1.5">
+                <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
+                    Pertanyaan cepat:
+                </p>
+                <div class="flex flex-wrap gap-1.5">
+                                            <button
+                            type="button"
+                            @click="sendQuickPrompt('Apa saja gejala umum PCOS yang sering tidak disadari?')"
+                            class="text-left text-xs px-3 py-1.5 rounded-2xl bg-[var(--pink-soft)]/55 hover:bg-[var(--pink-soft)] text-[var(--text)] border border-[var(--pink-border)] transition-colors cursor-pointer"
+                        >
+                            Apa saja gejala umum PCOS yang sering tidak disadari?
+                        </button>
+                                            <button
+                            type="button"
+                            @click="sendQuickPrompt('Bagaimana pola makan dan olahraga yang baik untuk PCOS?')"
+                            class="text-left text-xs px-3 py-1.5 rounded-2xl bg-[var(--pink-soft)]/55 hover:bg-[var(--pink-soft)] text-[var(--text)] border border-[var(--pink-border)] transition-colors cursor-pointer"
+                        >
+                            Bagaimana pola makan dan olahraga yang baik untuk PCOS?
+                        </button>
+                                            <button
+                            type="button"
+                            @click="sendQuickPrompt('Apa itu kriteria Rotterdam saat periksa ke dokter?')"
+                            class="text-left text-xs px-3 py-1.5 rounded-2xl bg-[var(--pink-soft)]/55 hover:bg-[var(--pink-soft)] text-[var(--text)] border border-[var(--pink-border)] transition-colors cursor-pointer"
+                        >
+                            Apa itu kriteria Rotterdam saat periksa ke dokter?
+                        </button>
+                                            <button
+                            type="button"
+                            @click="sendQuickPrompt('Apa arti zona hasil skrining saya?')"
+                            class="text-left text-xs px-3 py-1.5 rounded-2xl bg-[var(--pink-soft)]/55 hover:bg-[var(--pink-soft)] text-[var(--text)] border border-[var(--pink-border)] transition-colors cursor-pointer"
+                        >
+                            Apa arti zona hasil skrining saya?
+                        </button>
+                                    </div>
+            </div>
+
+            
+            <template x-for="(msg, mIdx) in messages" :key="mIdx">
+                <div :class="msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
+                    <div
+                        :class="msg.role === 'user'
+                            ? 'bg-[var(--pink-deep)] text-white rounded-2xl rounded-br-sm'
+                            : 'bg-[var(--surface-subtle)] text-[var(--text)] border border-[var(--pink-border)] rounded-2xl rounded-tl-sm'"
+                        class="max-w-[85%] px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-line"
+                        x-text="msg.text"
+                    ></div>
+                </div>
+            </template>
+
+            
+            <div x-cloak x-show="loading" class="flex justify-start">
+                <div class="px-4 py-2.5 rounded-2xl rounded-tl-sm bg-[var(--surface-subtle)] border border-[var(--pink-border)] inline-flex items-center gap-2">
+                    <span class="flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-deep)] animate-bounce"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-deep)] animate-bounce [animation-delay:120ms]"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[var(--pink-deep)] animate-bounce [animation-delay:240ms]"></span>
+                    </span>
+                    <span class="font-mono text-[11px] text-[var(--muted)]">Sedang menyusun jawaban...</span>
+                </div>
+            </div>
+
+            
+            <div x-cloak x-show="error" class="p-3 rounded-xl bg-[var(--pink-soft)]/60 border border-[var(--red)] text-xs text-[var(--text)]" x-text="error"></div>
+        </div>
+
+        
+        <form @submit.prevent="sendMessage()" class="p-3 bg-[var(--surface)] border-t border-[var(--pink-border)] space-y-2">
+            <div class="flex items-center gap-2">
+                <label for="ovara-chat-input" class="sr-only">Tulis pertanyaan seputar PCOS...</label>
+                <input
+                    id="ovara-chat-input"
+                    x-ref="chatInput"
+                    type="text"
+                    maxlength="800"
+                    x-model="input"
+                    :disabled="loading"
+                    placeholder="Tulis pertanyaan seputar PCOS..."
+                    class="flex-1 px-3.5 py-2.5 rounded-full bg-[var(--surface-subtle)] border border-[var(--pink-border)] text-xs sm:text-sm text-[var(--text)] focus:border-[var(--pink-deep)] focus:outline-none"
+                >
+                <button
+                    type="submit"
+                    :disabled="loading || !input.trim()"
+                    class="px-4 py-2.5 rounded-full bg-[var(--pink-deep)] text-white text-xs sm:text-sm font-semibold disabled:opacity-45 cursor-pointer"
+                >
+                    Kirim
+                </button>
+            </div>
+            <p class="text-[10px] text-[var(--muted)] leading-snug px-1">
+                Informasi edukasi awal, bukan diagnosis atau resep dokter. Untuk keluhan darurat (nyeri hebat mendadak/perdarahan berat), segera ke IGD.
+            </p>
+        </form>
+    </div>
+
+    
+    <button
+        type="button"
+        @click="toggleChat()"
+        :aria-expanded="open.toString()"
+        class="group inline-flex items-center gap-2.5 pl-3.5 pr-4 py-3 rounded-full bg-[var(--pink-deep)] text-white shadow-lg hover:scale-105 transition-transform cursor-pointer"
+    >
+        <span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+            </svg>
+        </span>
+        <span class="font-semibold text-sm">Tanya AI</span>
+    </button>
+</div>
+</body>
+</html>
