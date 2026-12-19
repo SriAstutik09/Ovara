@@ -8,7 +8,7 @@ return [
     'institution' => 'Unversitas Nurul Jadid',
     'photo_alt' => 'Foto profil Sri Astutik N.A',
     'bio_p1' => 'Proyek ini lahir dari keinginan menghadirkan jembatan antara penelitian machine learning dan edukasi kesehatan reproduksi perempuan yang hangat, jernih, serta mudah diakses tanpa harus menunggu hasil laboratorium.',
-    'bio_p2' => 'Melalui pemilihan fitur gejala harian yang cermat dan penyatuan model ensemble berzona risiko, penelitian pada :brand dirancang agar perempuan dapat mengenali sinyal tubuhnya lebih dini sebelum berkonsultasi ke dokter. Detail fokus riset tambahan: [ISI DI SINI].',
+    'bio_p2' => 'Melalui pemilihan fitur gejala harian yang cermat dan penyatuan model ensemble berzona risiko, penelitian pada :brand dirancang agar perempuan dapat mengenali sinyal tubuhnya lebih dini sebelum berkonsultasi ke dokter.',
     'focus_label' => 'Fokus Penelitian',
     'focus_value' => 'Machine Learning Terapan untuk Skrining Awal PCOS Non-Invasif',
     'links' => [

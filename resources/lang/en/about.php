@@ -8,7 +8,7 @@ return [
     'institution' => 'Unversitas Nurul Jadid',
     'photo_alt' => 'Profile portrait of Sri Astutik N.A',
     'bio_p1' => 'This project grew out of a desire to bridge machine learning research and compassionate women’s reproductive health education—making early awareness approachable without waiting for laboratory test results.',
-    'bio_p2' => 'Through careful selection of everyday self-observable symptoms and a unified risk-zoned ensemble model, :brand is designed to help women listen to their body’s signals earlier before visiting a physician. Additional research notes: [ISI DI SINI].',
+    'bio_p2' => 'Through careful selection of everyday self-observable symptoms and a unified risk-zoned ensemble model, :brand is designed to help women listen to their body’s signals earlier before visiting a physician.',
     'focus_label' => 'Research Focus',
     'focus_value' => 'Applied Machine Learning for Non-Invasive Early PCOS Screening',
     'links' => [

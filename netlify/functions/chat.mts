@@ -1,4 +1,5 @@
 import type { Config, Context } from "@netlify/functions";
+import { GoogleGenAI } from "@google/genai";
 
 const MAX_INPUT_CHARS = 800;
 
@@ -27,7 +28,7 @@ const MESSAGES = {
     empty: "Silakan tulis pertanyaan terlebih dahulu.",
     tooLong: `Pesan terlalu panjang (maksimal ${MAX_INPUT_CHARS} karakter).`,
     unconfigured:
-      "Asisten AI belum diaktifkan pada server (GEMINI_API_KEY belum diisi di Environment Variables Netlify).",
+      "Asisten AI belum diaktifkan pada server.",
     throttled:
       "Anda mengirim cukup banyak pesan dalam satu menit terakhir. Istirahat sejenak lalu coba lagi ya.",
     unavailable:
@@ -42,7 +43,7 @@ const MESSAGES = {
     empty: "Please enter a question first.",
     tooLong: `Your message is too long (maximum ${MAX_INPUT_CHARS} characters).`,
     unconfigured:
-      "The AI assistant is not configured on the server yet (GEMINI_API_KEY is missing in Netlify Environment Variables).",
+      "The AI assistant is not configured on the server yet.",
     throttled:
       "You have sent quite a few messages in the past minute. Please pause briefly and try again.",
     unavailable:
@@ -90,7 +91,7 @@ export default async (req: Request, context: Context) => {
     return Response.json({ message: m.unconfigured }, { status: 503 });
   }
 
-  const rawModel = (Netlify.env.get("GEMINI_MODEL") || "gemini-flash-latest")
+  const rawModel = (Netlify.env.get("GEMINI_MODEL") || "gemini-3.8-flash")
     .trim()
     .replace(/^models\//i, "")
     .replace(/:generateContent$/i, "");
@@ -137,56 +138,30 @@ export default async (req: Request, context: Context) => {
         : `\n\nKonteks hasil skrining awal yang dibagikan pengguna (hanya zona + probabilitas, tanpa jawaban pribadi): Zona = ${zoneLabel} (${zone}), estimasi probabilitas = ${pct}%. Jelaskan secara tenang dan hati-hati sebagai skrining awal non-diagnostik.`;
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    rawModel
-  )}:generateContent`;
-
   try {
-    const geminiRes = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "x-goog-api-key": apiKey,
+    // Instantiate GoogleGenAI with no args so Netlify AI Gateway's injected
+    // GEMINI_API_KEY and GOOGLE_GEMINI_BASE_URL work out-of-the-box
+    const genAI = new GoogleGenAI({});
+    const result = await genAI.models.generateContent({
+      model: rawModel,
+      contents: cleanUserMessage,
+      config: {
+        systemInstruction: systemPrompt,
+        temperature: 0.45,
+        maxOutputTokens: 700,
       },
-      body: JSON.stringify({
-        system_instruction: {
-          parts: [{ text: systemPrompt }],
-        },
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: cleanUserMessage }],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.45,
-          maxOutputTokens: 700,
-        },
-      }),
     });
 
-    if (geminiRes.status === 429) {
+    const rawReply = result.text || "";
+    const cleanReply = sanitizePlainText(rawReply);
+    if (cleanReply) {
+      return Response.json({ reply: cleanReply });
+    }
+  } catch (err: unknown) {
+    const status = (err as { status?: number })?.status;
+    if (status === 429) {
       return Response.json({ message: m.throttled }, { status: 429 });
     }
-
-    if (geminiRes.ok) {
-      const data = await geminiRes.json();
-      const parts = data?.candidates?.[0]?.content?.parts;
-      let combined = "";
-      if (Array.isArray(parts)) {
-        for (const p of parts) {
-          if (p && typeof p.text === "string") {
-            combined += p.text;
-          }
-        }
-      }
-      const cleanReply = sanitizePlainText(combined);
-      if (cleanReply) {
-        return Response.json({ reply: cleanReply });
-      }
-    }
-  } catch {
     // Never log user conversations or API credentials
   }
 
