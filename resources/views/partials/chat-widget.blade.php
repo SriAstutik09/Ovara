@@ -12,7 +12,7 @@
 <div
     id="tanya-ai"
     x-data="ovaraChat(@js($chatConfig))"
-    class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end"
+    class="fixed bottom-16 right-4 sm:bottom-[4.5rem] sm:right-6 z-50 flex flex-col items-end"
 >
     {{-- Chat Panel --}}
     <div
@@ -24,7 +24,7 @@
         x-transition:leave="transition ease-in duration-180"
         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
         x-transition:leave-end="opacity-0 translate-y-4 scale-95"
-        class="mb-3 w-[calc(100vw-2rem)] sm:w-[390px] max-h-[78vh] flex flex-col rounded-[1.75rem] bg-[var(--surface)] border border-[var(--pink-border)] shadow-2xl overflow-hidden"
+        class="mb-3 w-[calc(100vw-2rem)] sm:w-[390px] max-h-[calc(100vh-9.5rem)] flex flex-col rounded-[1.75rem] bg-[var(--surface)] border border-[var(--pink-border)] shadow-2xl overflow-hidden"
         role="dialog"
         aria-label="{{ __('chat.title', ['brand' => __('brand.name')]) }}"
     >
